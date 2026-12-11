@@ -1,0 +1,22 @@
+{
+  "name": "JayTech9 CRM",
+  "short_name": "JT9 CRM",
+  "description": "JayTech9 workspace: bookings, orders, clients, messages and the website.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e9eef2",
+  "theme_color": "#0068a1",
+  "icons": [
+    { "src": "/crm-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/crm-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/crm-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Orders", "url": "/orders", "icons": [{ "src": "/crm-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Bookings", "url": "/bookings", "icons": [{ "src": "/crm-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Gallery", "url": "/gallery", "icons": [{ "src": "/crm-icon-192.png", "sizes": "192x192" }] }
+  ]
+}

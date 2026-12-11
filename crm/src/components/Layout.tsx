@@ -7,11 +7,14 @@ import { useAuth } from '../lib/auth';
 import { useTable } from '../lib/store';
 import { db } from '../lib/db';
 import { dateLong } from '../lib/format';
+import { useInstall } from '../lib/install';
 
 const SITE = 'https://jaytech9.com';
 
 export default function Layout() {
   const { user, signOut } = useAuth();
+  const app = useInstall();
+  const [howTo, setHowTo] = useState(false);
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   const nav = useNavigate();
@@ -61,6 +64,20 @@ export default function Layout() {
           {item('/reviews', 'star', 'Reviews', counts.reviews, true)}
           <p className="nav__group">General</p>
           {item('/settings', 'settings', 'Settings')}
+          {!app.installed && (
+            <button type="button" className="nav__install" onClick={() => { if (app.canPrompt) app.prompt(); else setHowTo((v) => !v); }} aria-expanded={app.canPrompt ? undefined : howTo}>
+              <span className="nav__ic"><Icon name="down" /></span>Install the app
+            </button>
+          )}
+          {!app.installed && howTo && (
+            <div className="install-help">
+              {app.ios ? (
+                <ol><li>Open crm.jaytech9.com in <strong>Safari</strong>.</li><li>Tap <strong>Share</strong> (square with an arrow).</li><li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li></ol>
+              ) : (
+                <ol><li>Open crm.jaytech9.com in <strong>Chrome</strong>.</li><li>Tap the <strong>⋮</strong> menu (top right).</li><li>Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li></ol>
+              )}
+            </div>
+          )}
           <button type="button" className="nav__logout" onClick={() => signOut().then(() => nav('/'))}>
             <span className="nav__ic"><Icon name="logout" /></span>Log out
           </button>

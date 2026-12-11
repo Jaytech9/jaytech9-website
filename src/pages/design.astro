@@ -51,9 +51,8 @@ const viewerData = pieces.map((p) => ({
   <section class="section gallery-section" aria-label="Designs">
     <div class="wrap">
       <div class="sheet overlap gallery">
-        {
-          pieces.length === 0 ? (
-            <div class="gempty gempty--soon">
+        {/* Both blocks are always in the page: pieces added in the CRM after this build appear live (see the script). */}
+            <div class="gempty gempty--soon" hidden={pieces.length > 0}>
               <h2>What we design</h2>
               <p>Our latest pieces are being added here. Here’s what we make for businesses, churches and brands.</p>
               <ul class="gcats">
@@ -66,8 +65,7 @@ const viewerData = pieces.map((p) => ({
                 <a class="button button--quiet" href="/book/?service=design">Book a free call</a>
               </div>
             </div>
-          ) : (
-            <>
+            <div class="gwrap" hidden={pieces.length === 0}>
               <div class="gtools">
                 <div class="gchips" role="group" aria-label="Filter by category">
                   <button type="button" class="gchip" data-cat="all" aria-pressed="true">
@@ -174,9 +172,7 @@ const viewerData = pieces.map((p) => ({
                   Show all designs
                 </button>
               </div>
-            </>
-          )
-        }
+            </div>
       </div>
     </div>
   </section>
@@ -236,11 +232,16 @@ const viewerData = pieces.map((p) => ({
   </dialog>
 
   <script type="application/json" id="gdata" set:html={JSON.stringify(viewerData)} />
+  <script
+    type="application/json"
+    id="gmeta"
+    set:html={JSON.stringify({
+      labels: designCategoryLabels,
+      categories: designCategories,
+      platforms: Object.fromEntries(Object.entries(platforms).map(([k, v]) => [k, { label: v.label, glyph: glyphs[v.glyph] }])),
+    })}
+  />
 </Base>
-
-<script>
-  import '../scripts/loves';
-</script>
 
 <script>
   type Piece = {
@@ -263,6 +264,10 @@ const viewerData = pieces.map((p) => ({
 
   const dataEl = document.getElementById('gdata');
   const pieces: Piece[] = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
+  // Pieces added, changed, hidden or deleted in CRM → Gallery since this page was built are picked up live,
+  // so a new flyer shows straight away instead of waiting for the next website rebuild.
+  await syncWithCrm(pieces);
+  import('../scripts/loves');
   const items = Array.from(document.querySelectorAll<HTMLLIElement>('.gitem'));
   const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.gchip'));
   const search = document.getElementById('gsearch') as HTMLInputElement | null;
@@ -592,6 +597,146 @@ const viewerData = pieces.map((p) => ({
     const openIndex = pieces.findIndex((p) => p.id === openId);
     if (openIndex >= 0) open(openIndex);
   }
+
+  // ---------- Live pieces from the CRM ----------
+  type Live = {
+    id: string; title: string; category: string; year: number; client: string | null; note: string | null; alt: string | null;
+    image_key: string; image_w: number; image_h: number; video_key: string | null; platform: string | null; post_url: string | null;
+  };
+  type Meta = { labels: Record<string, string>; categories: string[]; platforms: Record<string, { label: string; glyph: string }> };
+
+  async function syncWithCrm(list: Piece[]) {
+    const grid = document.querySelector<HTMLUListElement>('.masonry');
+    const metaEl = document.getElementById('gmeta');
+    if (!grid || !metaEl) return;
+    let live: Live[];
+    try {
+      const res = await fetch('/api/site-data', { signal: AbortSignal.timeout(4000) });
+      if (!res.ok) return;
+      const d = (await res.json()) as { gallery?: Live[] };
+      if (!Array.isArray(d.gallery)) return;
+      live = d.gallery;
+    } catch {
+      return; // offline or slow: keep what was built
+    }
+    const meta = JSON.parse(metaEl.textContent || '{}') as Meta;
+    const media = (k: string) => `/media/${k}`;
+    // Astro scopes this page's styles with a data-astro-cid-… attribute; new cards need it too.
+    const cid = grid.getAttributeNames().find((a) => a.startsWith('data-astro-cid-'));
+
+    const crm = live
+      .filter((g) => g.image_key && meta.categories.includes(g.category))
+      .map((g) => {
+        const plat = g.platform ? meta.platforms[g.platform] : undefined;
+        const p: Piece = {
+          id: `crm-${g.id.slice(0, 8)}`,
+          title: g.title,
+          category: meta.labels[g.category] ?? g.category,
+          year: g.year,
+          client: g.client ?? '',
+          note: g.note ?? '',
+          alt: g.alt || g.title,
+          image: media(g.image_key),
+          back: '',
+          spin: [],
+          video: g.video_key ? media(g.video_key) : '',
+          platform: plat?.label ?? '',
+          platformGlyph: plat?.glyph ?? '',
+          postUrl: g.post_url ?? '',
+          placeholder: false,
+        };
+        const old = list.find((x) => x.id === p.id);
+        const builtLi = document.getElementById(`d-${p.id}`) as HTMLLIElement | null;
+        const same = old && builtLi && JSON.stringify(old) === JSON.stringify(p) && builtLi.dataset.cat === g.category;
+        return { p, li: same ? builtLi! : card(p, g, plat, cid) };
+      });
+    const keep = new Set(crm.map((c) => c.p.id));
+    for (const p of list) if (p.id.startsWith('crm-') && !keep.has(p.id)) document.getElementById(`d-${p.id}`)?.remove();
+    const file = list
+      .filter((p) => !p.id.startsWith('crm-'))
+      .map((p) => ({ p, li: document.getElementById(`d-${p.id}`) as HTMLLIElement | null }))
+      .filter((x): x is { p: Piece; li: HTMLLIElement } => !!x.li);
+
+    list.length = 0;
+    [...crm, ...file].forEach(({ p, li }, i) => {
+      list.push(p);
+      li.dataset.index = String(i);
+      li.querySelector<HTMLElement>('.gitem__open')!.dataset.index = String(i);
+      if (li.parentNode !== grid || grid.children[i] !== li) {
+        const built = document.getElementById(li.id);
+        if (built && built !== li) built.replaceWith(li);
+        grid.insertBefore(li, grid.children[i] ?? null);
+      }
+    });
+    while (grid.children.length > list.length) grid.lastElementChild!.remove();
+    const gdata = document.getElementById('gdata');
+    if (gdata) gdata.textContent = JSON.stringify(list);
+
+    // Counts, filter chips and the empty message.
+    const lis = Array.from(grid.children) as HTMLLIElement[];
+    const count = (c: string) =>
+      lis.filter((li) => c === 'all' || li.dataset.cat === c || (c === 'video' && li.dataset.video === 'true')).length;
+    const box = document.querySelector('.gchips');
+    if (box) {
+      const addChip = (c: string, label: string) => {
+        if (!count(c) || box.querySelector(`[data-cat="${c}"]`)) return;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = c === 'video' ? 'gchip gchip--video' : 'gchip';
+        b.dataset.cat = c;
+        b.setAttribute('aria-pressed', 'false');
+        b.innerHTML = `${esc(label)} <span class="gchip__n"></span>`;
+        if (cid) [b, ...b.querySelectorAll('*')].forEach((el) => el.setAttribute(cid, ''));
+        box.append(b);
+      };
+      addChip('video', 'Videos');
+      meta.categories.forEach((c) => addChip(c, meta.labels[c] ?? c));
+      box.querySelectorAll<HTMLButtonElement>('.gchip').forEach((b) => {
+        const n = count(b.dataset.cat || 'all');
+        b.hidden = n === 0 && b.dataset.cat !== 'all';
+        const s = b.querySelector('.gchip__n');
+        if (s) s.textContent = String(n);
+      });
+    }
+    const countEl = document.querySelector('.gcount');
+    if (countEl) countEl.textContent = `Showing ${lis.length} design${lis.length === 1 ? '' : 's'}`;
+    const wrap = document.querySelector<HTMLElement>('.gwrap');
+    const soon = document.querySelector<HTMLElement>('.gempty--soon');
+    if (wrap) wrap.hidden = lis.length === 0;
+    if (soon) soon.hidden = lis.length > 0;
+  }
+
+  function esc(s: string) {
+    return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  }
+
+  // Same markup as the cards built into the page.
+  function card(p: Piece, g: Live, plat: { label: string; glyph: string } | undefined, cid?: string) {
+    const li = document.createElement('li');
+    li.className = 'gitem';
+    li.id = `d-${p.id}`;
+    li.dataset.cat = g.category;
+    if (p.video) li.dataset.video = 'true';
+    li.dataset.text = [p.title, p.client, p.category].filter(Boolean).join(' ').toLowerCase();
+    const thumb = /\.webp$/.test(g.image_key) ? `/media/${g.image_key.replace(/\.webp$/, '.sm.webp')}` : p.image;
+    li.innerHTML =
+      `<button type="button" class="gitem__open" aria-haspopup="dialog"><span class="gitem__frame">` +
+      `<img src="${esc(thumb)}" width="${Number(g.image_w) || 800}" height="${Number(g.image_h) || 1000}" alt="${esc(p.alt)}" loading="lazy" decoding="async">` +
+      (p.video
+        ? `<video class="gitem__preview" src="${esc(p.video)}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` +
+          `<span class="gplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg></span>`
+        : '') +
+      (plat
+        ? `<span class="gbadge gbadge--platform"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="${esc(plat.glyph)}" fill="currentColor"></path></svg>${esc(plat.label)}</span>`
+        : '') +
+      `</span><span class="gitem__text"><span class="gitem__title">${esc(p.title)}</span>` +
+      `<span class="gitem__cat">${esc(p.category)}${p.video ? ' · Video' : ''}</span></span></button>` +
+      `<button type="button" class="glove" data-love="${esc(p.id)}" aria-pressed="false" aria-label="Love ${esc(p.title)}">` +
+      `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"></path></svg>` +
+      `<span class="glove__n" aria-hidden="true"></span></button>`;
+    if (cid) [li, ...li.querySelectorAll('*')].forEach((el) => el.setAttribute(cid, ''));
+    return li;
+  }
 </script>
 
 <style>
@@ -652,6 +797,9 @@ const viewerData = pieces.map((p) => ({
   .glove:active {
     transform: scale(0.95);
     transition-duration: 0.08s;
+  }
+  .gchip[hidden] {
+    display: none;
   }
   .gchip:hover {
     border-color: var(--brand);

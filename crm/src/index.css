@@ -42,6 +42,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav__count { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 11px; font-weight: 700; text-align: center; }
 .nav__count--amber { background: var(--amber-soft); color: var(--amber-text); }
 .nav__logout { color: var(--red) !important; }
+.nav__install { color: var(--blue-deep) !important; }
+.nav__install .nav__ic { background: var(--blue-soft); color: var(--blue); }
+.install-help { margin: 2px 4px 6px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 13px; color: var(--ink-2); }
+.install-help ol { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
 .nav__logout .nav__ic { background: var(--red-soft); color: var(--red); }
 .live-card { display: block; padding: 16px; border-radius: var(--radius); color: #fff; text-decoration: none; background: radial-gradient(ellipse 60% 70% at 85% 80%, rgba(17,96,138,.8), transparent 75%), linear-gradient(160deg, #087d18, #08594a 45%, #0a2638); box-shadow: var(--shadow); }
 .live-card:hover { color: #fff; }
