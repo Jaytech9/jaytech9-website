@@ -8,8 +8,14 @@ Everything for **jaytech9.com** in one private repository:
 | `functions/` | The website's small server parts: saving form posts, sharing CRM content with the site | jaytech9.com/api/… |
 | `crm/` | The private CRM (React app + its API in `crm/functions/`) | crm.jaytech9.com |
 | `database/` | The one database both use (Cloudflare D1). `schema.sql` + later changes in `migrations/` | Cloudflare D1 |
+| `docs/` | How it all works, how to run it, CRM how-tos, engineering rules ([start here](docs/README.md)) | |
+| `marketing/` | Flyers and campaign material, one folder per campaign (e.g. `2026-12-festive-sale/`) | |
+| `jt9-help/` | Stand-alone PHP copy of the help widget, for client PHP sites | |
+| `tools/` | One-off tools kept for reference (source recovery, old Netlify redirect) | |
+| `_archive/` | Old files kept instead of deleted (not in git) | |
 
-Hosting is Cloudflare (Pages, D1, Access), all on free plans. **To go live, follow [DEPLOY.md](DEPLOY.md).**
+Hosting is Cloudflare (Pages, D1, R2, Access), all on free plans. First-time setup: [DEPLOY.md](DEPLOY.md).
+Day to day (deploying, database changes, fixing problems): **[docs/RUNBOOK.md](docs/RUNBOOK.md)**. What changed: [CHANGELOG.md](CHANGELOG.md).
 
 ## Run it on your computer
 
@@ -38,6 +44,9 @@ Testing the website and CRM together with a real (local) database is explained i
 | What the CRM can switch on/off on the site | `src/lib/crm.ts` + the `site_sections` rows in `database/schema.sql` |
 | What happens when a form is sent | `functions/_lib/forms.ts` |
 | Installable app + offline support | `public/manifest.webmanifest`, `public/sw.js` |
+| Festive season ribbon, logo decoration, falling effect | `src/components/Season.astro`, `src/scripts/season.ts`, `functions/api/season.ts` |
+| Design gallery (file pieces + live CRM pieces) | `src/pages/design.astro`, `src/lib/designs.ts`, `src/content/designs.json` |
+| Social platform icons | `src/data/brand-glyphs.ts` |
 
 To add a page, copy one in `src/pages/` and change its `title`, `description` and content. The file path becomes the web address (`src/pages/pricing.astro` → `/pricing/`).
 
@@ -54,11 +63,15 @@ To add a page, copy one in `src/pages/` and change its `title`, `description` an
 | Which columns the CRM may change | `crm/functions/_lib/tables.ts` |
 | SMS and email sending | `crm/functions/_lib/messaging.ts` |
 | Scheduled messages (every 15 min) | `crm/workers/scheduler/` |
+| Festive seasons (presets, dates, colours) | `crm/src/pages/Seasons.tsx`, `crm/src/lib/seasons.ts` |
+| Gallery uploads, social links | `crm/src/pages/Gallery.tsx`, `crm/src/lib/media.ts`, `crm/src/lib/types.ts` (`SOCIAL_PLATFORMS`) |
+| Installable CRM app | `crm/public/manifest.webmanifest`, `crm/public/sw.js`, `crm/src/lib/install.ts` |
 
-## Content still kept in files
+## Content kept in files
 
-Product cards, banners, the design gallery and client logos are still JSON files in `src/content/`
-(fields defined in `src/content.config.ts`). Editing them from the CRM is the next step.
+Product cards and banners are JSON files in `src/content/` (fields in `src/content.config.ts`).
+The design gallery and client logos are managed in the CRM (the starter pieces in `src/content/` still show
+after the CRM ones).
 
 ## Notes
 

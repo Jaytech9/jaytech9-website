@@ -1,5 +1,7 @@
 # Going live on Cloudflare
 
+> First-time setup (done in Nov 2026). For day-to-day work see [docs/RUNBOOK.md](docs/RUNBOOK.md).
+
 About an hour, once. Everything here is on Cloudflare's free plans. You only pay for SMS (per message) and,
 if you ever outgrow the free allowance, Cloudflare's Workers Paid plan.
 

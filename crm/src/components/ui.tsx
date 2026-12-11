@@ -96,9 +96,18 @@ export function Modal({ open, title, onClose, children, footer, wide }: { open: 
   );
 }
 
-export function Field({ label, hint, children, wide }: { label: string; hint?: string; children: ReactNode; wide?: boolean }) {
+// One form field. `group`: for several controls together (e.g. a list of rows), which can't share one <label>.
+export function Field({ label, hint, children, wide, group }: { label: string; hint?: string; children: ReactNode; wide?: boolean; group?: boolean }) {
+  const cls = `field ${wide ? 'field--wide' : ''}`;
+  if (group) return (
+    <div className={cls} role="group" aria-label={label}>
+      <span className="field__label">{label}</span>
+      {children}
+      {hint && <span className="field__hint">{hint}</span>}
+    </div>
+  );
   return (
-    <label className={`field ${wide ? 'field--wide' : ''}`}>
+    <label className={cls}>
       <span className="field__label">{label}</span>
       {children}
       {hint && <span className="field__hint">{hint}</span>}

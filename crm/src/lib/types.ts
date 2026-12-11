@@ -67,7 +67,55 @@ export interface BlockedTime { id: Id; day: string; slot?: string | null; reason
 export interface GalleryItem {
   id: Id; title: string; category: string; year: number; client?: string | null; note?: string | null; alt?: string | null;
   image_key: string; image_w: number; image_h: number; video_key?: string | null; platform?: 'tiktok' | 'instagram' | 'youtube' | 'facebook' | null;
-  post_url?: string | null; featured: boolean; show: boolean; sort: number; created_at: string; updated_at: string;
+  post_url?: string | null; socials?: string | null; featured: boolean; show: boolean; sort: number; created_at: string; updated_at: string;
+}
+
+// Social posts a gallery piece links to. Stored in gallery_items.socials as JSON (migration 0006).
+// Keep the ids in step with the website's src/data/brand-glyphs.ts → platforms.
+export interface SocialLink { platform: SocialPlatform; url: string }
+export const SOCIAL_PLATFORMS = [
+  { id: 'instagram', label: 'Instagram', hosts: ['instagram.com', 'instagr.am'] },
+  { id: 'tiktok', label: 'TikTok', hosts: ['tiktok.com'] },
+  { id: 'facebook', label: 'Facebook', hosts: ['facebook.com', 'fb.com', 'fb.watch'] },
+  { id: 'youtube', label: 'YouTube', hosts: ['youtube.com', 'youtu.be'] },
+  { id: 'whatsapp', label: 'WhatsApp', hosts: ['whatsapp.com', 'wa.me'] },
+  { id: 'x', label: 'X (Twitter)', hosts: ['x.com', 'twitter.com'] },
+  { id: 'linkedin', label: 'LinkedIn', hosts: ['linkedin.com', 'lnkd.in'] },
+  { id: 'snapchat', label: 'Snapchat', hosts: ['snapchat.com'] },
+  { id: 'threads', label: 'Threads', hosts: ['threads.net', 'threads.com'] },
+  { id: 'pinterest', label: 'Pinterest', hosts: ['pinterest.com', 'pin.it'] },
+  { id: 'behance', label: 'Behance', hosts: ['behance.net'] },
+  { id: 'telegram', label: 'Telegram', hosts: ['t.me', 'telegram.me', 'telegram.org'] },
+  { id: 'other', label: 'Other website', hosts: [] },
+] as const;
+export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number]['id'];
+/** The old single-platform column only accepts these four (CHECK in migration 0004). */
+export const LEGACY_PLATFORMS = ['tiktok', 'instagram', 'youtube', 'facebook'] as const;
+
+/** Which platform a pasted link belongs to, from its web address. */
+export function platformFromUrl(url: string): SocialPlatform | null {
+  try {
+    const host = new URL(url).hostname.replace(/^(www|m|mobile|vm|vt)\./, '');
+    const hit = SOCIAL_PLATFORMS.find((p) => p.hosts.some((h) => host === h || host.endsWith(`.${h}`)));
+    return hit ? hit.id : 'other';
+  } catch { return null; }
+}
+
+/** The links of a gallery piece, whether saved the new way (socials) or the old way (platform + post_url). */
+export function socialsOf(item: Partial<GalleryItem>): SocialLink[] {
+  if (item.socials) {
+    try {
+      const list = JSON.parse(item.socials) as SocialLink[];
+      if (Array.isArray(list)) return list.filter((l) => l && typeof l.url === 'string' && SOCIAL_PLATFORMS.some((p) => p.id === l.platform));
+    } catch { /* fall through to the old columns */ }
+  }
+  return item.post_url ? [{ platform: (item.platform ?? platformFromUrl(item.post_url) ?? 'other') as SocialPlatform, url: item.post_url }] : [];
+}
+// A festive season for the website (CRM → Festive seasons, migration 0007).
+export interface Season {
+  id: Id; preset: string; name: string; greeting: string; message?: string | null; discount?: number | null; promo_code?: string | null;
+  cta_label?: string | null; cta_url?: string | null; effect: 'snow' | 'confetti' | 'hearts' | 'stars' | 'petals' | 'leaves' | 'none';
+  palette: string; starts_on?: string | null; ends_on?: string | null; enabled: boolean; created_at: string; updated_at: string;
 }
 export interface BrandLogo { id: Id; name: string; logo_key?: string | null; url?: string | null; show: boolean; sort: number; created_at: string; updated_at: string }
 export const DESIGN_CATEGORIES: { id: string; label: string }[] = [
@@ -78,7 +126,7 @@ export const DESIGN_CATEGORIES: { id: string; label: string }[] = [
 ]; // keep in step with src/content.config.ts → designCategories
 
 export interface Tables {
-  gallery_items: GalleryItem; brand_logos: BrandLogo;
+  gallery_items: GalleryItem; brand_logos: BrandLogo; seasons: Season;
   blocked_times: BlockedTime;
   orders: Order; order_updates: OrderUpdate; order_files: OrderFile; payments: Payment;
   clients: Client; bookings: Booking; enquiries: Enquiry; deals: Deal; projects: Project; reviews: Review;

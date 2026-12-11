@@ -12,6 +12,11 @@ npm-debug.log*
 !.env.example
 backup-*.sql
 
-# Files waiting to be deleted by hand
+# Old files kept instead of deleted, and scratch output (never in git)
+_archive/
 _to_delete/
 .qa-dist.tgz
+Claude outputs/
+
+# Campaign exports are made from the source with export.py
+marketing/**/exports/

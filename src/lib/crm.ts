@@ -48,6 +48,7 @@ export interface CrmStats {
 export interface CrmGalleryItem {
   id: string; title: string; category: string; year: number; client: string | null; note: string | null; alt: string | null;
   image_key: string; image_w: number; image_h: number; video_key: string | null; platform: string | null; post_url: string | null;
+  socials?: string | null; // JSON list of {platform, url} (migration 0006)
   featured: number; sort: number;
 }
 export interface CrmLogo { id: string; name: string; logo_key: string | null; url: string | null; sort: number }

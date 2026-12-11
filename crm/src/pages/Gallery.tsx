@@ -6,10 +6,9 @@ import { insertRow, logActivity, publishWebsiteSoon, removeRow, updateRow, useTa
 import { Button, Card, Empty, Field, Modal, PageHead, Pill, Segmented, Skeleton, Switch, useToast } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { addMissingThumbs, compressVideo, coverFromVideo, makeThumb, mediaSrc, preparePicture, removeMedia, uploadMedia } from '../lib/media';
-import { DESIGN_CATEGORIES, type GalleryItem } from '../lib/types';
+import { DESIGN_CATEGORIES, LEGACY_PLATFORMS, SOCIAL_PLATFORMS, platformFromUrl, socialsOf, type GalleryItem, type SocialLink, type SocialPlatform } from '../lib/types';
 
 const catLabel = (id: string) => DESIGN_CATEGORIES.find((c) => c.id === id)?.label ?? id;
-const PLATFORMS = [['', 'Not posted'], ['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['youtube', 'YouTube'], ['facebook', 'Facebook']] as const;
 
 export default function Gallery() {
   const { rows, loaded, error } = useTable('gallery_items');
@@ -88,6 +87,7 @@ function EditPiece({ item, onClose, onSaved }: { item: Partial<GalleryItem>; onC
   const [video, setVideo] = useState<File | null>(null);
   const [preview, setPreview] = useState<string>(item.image_key ? mediaSrc(item.image_key) : '');
   const [busy, setBusy] = useState('');
+  const [links, setLinks] = useState<SocialLink[]>(() => socialsOf(item));
   const set = (patch: Partial<GalleryItem>) => setF({ ...f, ...patch });
   const pickPicture = (file?: File) => { if (!file) return; setPicture(file); setPreview(URL.createObjectURL(file)); };
   const pickVideo = async (file?: File) => {
@@ -98,12 +98,16 @@ function EditPiece({ item, onClose, onSaved }: { item: Partial<GalleryItem>; onC
   const save = async () => {
     if (!f.title?.trim()) return toast('Add a title.', 'error');
     if (!picture && !f.image_key) return toast('Add a picture (or a video, which makes its own cover).', 'error');
-    if (f.post_url && !/^https:\/\//.test(f.post_url)) return toast('The post link should start with https://', 'error');
+    const socials = links.map((l) => ({ ...l, url: l.url.trim() })).filter((l) => l.url);
+    if (socials.some((l) => !/^https:\/\/[^\s]+\.[^\s]+$/.test(l.url))) return toast('Each social link should be a full web address starting with https://', 'error');
     try {
       const patch: Partial<GalleryItem> = {
         title: f.title.trim(), category: f.category ?? 'flyers', year: Number(f.year) || new Date().getFullYear(),
         client: f.client?.trim() || null, note: f.note?.trim() || null, alt: f.alt?.trim() || null,
-        platform: (f.platform || null) as GalleryItem['platform'], post_url: f.post_url?.trim() || null,
+        // All links go in `socials`; the first one on TikTok/Instagram/YouTube/Facebook also fills the old columns.
+        socials: socials.length ? JSON.stringify(socials) : null,
+        platform: (socials.find((l) => (LEGACY_PLATFORMS as readonly string[]).includes(l.platform))?.platform ?? null) as GalleryItem['platform'],
+        post_url: socials.find((l) => (LEGACY_PLATFORMS as readonly string[]).includes(l.platform))?.url ?? null,
         featured: !!f.featured, show: f.show !== false, sort: f.sort ?? 100,
       };
       const old = { image: item.image_key, video: item.video_key };
@@ -141,7 +145,7 @@ function EditPiece({ item, onClose, onSaved }: { item: Partial<GalleryItem>; onC
   return (
     <Modal open wide title={isNew ? 'Add to gallery' : 'Edit gallery piece'} onClose={onClose}
       footer={<>{!isNew && <Button variant="danger" onClick={remove} disabled={!!busy}>Delete</Button>}<span style={{ flex: 1 }} /><Button variant="secondary" onClick={onClose}>Cancel</Button><Button icon="check" onClick={save} disabled={!!busy}>{busy || (isNew ? 'Add to gallery' : 'Save')}</Button></>}>
-      <div style={{ display: 'grid', gap: 18, gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.3fr)' }}>
+      <div className="split-editor">
         <div style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
           <div style={{ borderRadius: 14, background: '#f3f6f8', border: '1px dashed #c9d6df', minHeight: 200, display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
             {preview ? <img src={preview} alt="" style={{ width: '100%', maxHeight: 320, objectFit: 'contain' }} /> : <span className="muted" style={{ padding: 20, textAlign: 'center' }}>No picture yet</span>}
@@ -159,8 +163,9 @@ function EditPiece({ item, onClose, onSaved }: { item: Partial<GalleryItem>; onC
           <Field label="Client name (optional)" hint="Only with the client's permission."><input value={f.client ?? ''} onChange={(e) => set({ client: e.target.value })} /></Field>
           <Field label="Picture description" hint="For blind visitors and Google. Say what the design shows."><input value={f.alt ?? ''} onChange={(e) => set({ alt: e.target.value })} placeholder="Red and gold anniversary flyer with church logo" /></Field>
           <Field label="Note about the brief (optional)" wide><textarea rows={2} value={f.note ?? ''} onChange={(e) => set({ note: e.target.value })} placeholder="One or two sentences: what the client needed." /></Field>
-          <Field label="Also posted on"><select value={f.platform ?? ''} onChange={(e) => set({ platform: (e.target.value || null) as GalleryItem['platform'] })}>{PLATFORMS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
-          <Field label="Link to the post (optional)"><input type="url" value={f.post_url ?? ''} onChange={(e) => set({ post_url: e.target.value })} placeholder="https://" /></Field>
+          <Field label="Posted on social media (optional)" wide group hint="Pick the app, paste the link to the post. Pasting a link picks the app for you. Visitors see a button for each one.">
+            <SocialLinks links={links} onChange={setLinks} />
+          </Field>
           <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 22, flexWrap: 'wrap' }}>
             <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Switch label="Show on website" on={f.show !== false} onChange={(v) => set({ show: v })} /> Show on website</label>
             <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Switch label="Feature on home page" on={!!f.featured} onChange={(v) => set({ featured: v })} /> Feature on home page</label>
@@ -169,5 +174,31 @@ function EditPiece({ item, onClose, onSaved }: { item: Partial<GalleryItem>; onC
         </div>
       </div>
     </Modal>
+  );
+}
+
+// One row per social post: app (dropdown) + link + remove. "Add a link" adds another row.
+function SocialLinks({ links, onChange }: { links: SocialLink[]; onChange: (l: SocialLink[]) => void }) {
+  const used = new Set(links.map((l) => l.platform));
+  const nextFree = (SOCIAL_PLATFORMS.find((p) => !used.has(p.id))?.id ?? 'other') as SocialPlatform;
+  const edit = (i: number, patch: Partial<SocialLink>) => onChange(links.map((l, j) => (j === i ? { ...l, ...patch } : l)));
+  return (
+    <div className="socials">
+      {links.map((l, i) => (
+        <div className="socials__row" key={i}>
+          <select aria-label="App" value={l.platform} onChange={(e) => edit(i, { platform: e.target.value as SocialPlatform })}>
+            {SOCIAL_PLATFORMS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+          </select>
+          <input type="url" inputMode="url" aria-label="Link to the post" placeholder="https://" value={l.url}
+            onChange={(e) => {
+              const url = e.target.value;
+              const found = platformFromUrl(url.trim());
+              edit(i, found && found !== 'other' ? { url, platform: found } : { url });
+            }} />
+          <button type="button" className="icon-btn" aria-label="Remove this link" onClick={() => onChange(links.filter((_, j) => j !== i))}><Icon name="x" size={16} /></button>
+        </div>
+      ))}
+      <div><Button variant="secondary" size="sm" icon="plus" onClick={() => onChange([...links, { platform: nextFree, url: '' }])}>{links.length ? 'Add another link' : 'Add a social link'}</Button></div>
+    </div>
   );
 }

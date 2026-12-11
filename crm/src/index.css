@@ -356,6 +356,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .dl dd { margin-bottom: 8px; }
   .page-head__actions { width: 100%; }
 }
+.socials { display: grid; gap: 8px; }
+.socials__row { display: grid; grid-template-columns: minmax(8.5rem, 11rem) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+@media (max-width: 560px) { .socials__row { grid-template-columns: minmax(0, 1fr) auto; } .socials__row input { grid-column: 1 / -1; grid-row: 2; } }
 .linkish { background: none; border: 0; padding: 0; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
 
 /* Notifications (top bar bell) */
@@ -387,3 +390,32 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .modal[open], .modal.is-closing, .toast, .toast.is-leaving, .notif__panel { animation: none; }
   .side { transition: none; }
 }
+
+/* Festive seasons (pages/Seasons.tsx) */
+.season-preview { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 10px 16px; border-radius: 14px; color: #fff; text-align: center; font-size: 14px; }
+.season-preview__icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ffffff26; }
+.season-preview__text { display: flex; flex-wrap: wrap; gap: 2px 8px; justify-content: center; align-items: baseline; }
+.season-preview__text strong { font-size: 15.5px; }
+.season-preview__badge { padding: 3px 10px; border-radius: 999px; color: #10293a; font-weight: 800; font-size: 12.5px; letter-spacing: .04em; }
+.season-preview__code { padding: 2px 9px; border: 1.5px dashed #ffffff8c; border-radius: 8px; font-size: 12.5px; }
+.season-preview__cta { padding: 5px 13px; border-radius: 999px; background: #fff; color: #10293a; font-weight: 700; font-size: 13px; }
+.season-live { display: grid; gap: 12px; }
+.season-live__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.preset { display: grid; justify-items: start; gap: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); text-align: left; cursor: pointer; font: inherit; color: var(--ink); transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+.preset:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--line-2); }
+.preset:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.preset small { color: var(--ink-3); font-size: 12.5px; }
+.preset__art { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; margin-bottom: 4px; }
+.preset__art--sm { width: 44px; height: 44px; aspect-ratio: auto; margin: 0; flex: none; }
+.season-row { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.season-row:first-child { border-top: 0; }
+.season-row__main { flex: 1; min-width: 160px; }
+.season-row__main strong { display: block; font-weight: 600; }
+.season-row__main small { color: var(--ink-3); font-size: var(--fs-sm); }
+.season-row__actions { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 560px) { .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .season-row__actions { width: 100%; justify-content: flex-end; } }
+
+/* Editor with a picture on the left and the form on the right; stacked on phones. */
+.split-editor { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+@media (max-width: 700px) { .split-editor { grid-template-columns: 1fr; } }

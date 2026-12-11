@@ -1,0 +1,296 @@
+<!doctype html>
+<!--
+  JayTech9 festive season flyer (Christmas & New Year 2026/27, 20% off).
+  One design, three sizes: open with ?size=post (1080×1350), ?size=story (1080×1920) or ?size=a4 (print).
+  Exports are made with export.py (Playwright). Edit the words in the "Words" block below.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>JayTech9 Festive Sale flyer</title>
+<style>
+  @font-face { font-family: Inter; src: url(assets/inter.woff2) format('woff2'); font-weight: 100 900; }
+  :root {
+    --navy: #041a2c; --blue: #0068a1; --blue-deep: #00507c; --lime: #9be870; --green: #6fd04a;
+    --gold: #f6c453; --gold-2: #ffe29a; --red: #d62828; --red-deep: #8e1b1b; --ink: #10293a;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: #222; }
+  body { font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+  .flyer {
+    --w: 1080px; --h: 1350px; --u: calc(var(--w) / 100); /* 1u = 1% of the width */
+    position: relative; width: var(--w); height: var(--h); overflow: hidden; color: #fff;
+    background:
+      radial-gradient(70% 45% at 70% 30%, #19b07c 0%, transparent 70%),
+      radial-gradient(90% 60% at 30% 100%, #0b6e4c 0%, transparent 70%),
+      linear-gradient(170deg, #0d9466 0%, #0a7a54 50%, #065238 100%);
+    display: flex; flex-direction: column; padding: calc(var(--u) * 5.4) calc(var(--u) * 6.5) calc(var(--u) * 3.6);
+  }
+  .flyer[data-size='story'] { --h: 1920px; padding-top: calc(var(--u) * 8.5); padding-bottom: calc(var(--u) * 6); }
+  .flyer[data-size='a4'] { --w: 210mm; --h: 297mm; }
+
+  /* ---------- decoration ---------- */
+  .lights { display: none; }
+  .deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .redpanel { position: absolute; left: 0; top: 0; width: 64%; height: calc(var(--u) * 19); pointer-events: none; filter: drop-shadow(0 calc(var(--u) * .6) calc(var(--u) * 1.2) #0005); }
+  .snow { position: absolute; inset: 0; pointer-events: none; }
+  .glow { position: absolute; border-radius: 50%; filter: blur(calc(var(--u) * 6)); opacity: .55; }
+
+  /* ---------- top ---------- */
+  .top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 3); }
+  .brand { display: flex; align-items: center; gap: calc(var(--u) * 2.2); }
+  .seal { position: relative; width: calc(var(--u) * 11); height: calc(var(--u) * 11); border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 calc(var(--u) * .6) #ffffff22, 0 calc(var(--u) * 1) calc(var(--u) * 3) #0008; }
+  .seal img { width: 78%; height: 78%; object-fit: contain; }
+  .seal .hat { position: absolute; width: 56%; right: -24%; top: -36%; transform: rotate(16deg); filter: drop-shadow(0 2px 2px #0006); }
+  .brand b { display: block; font-size: calc(var(--u) * 4.6); font-weight: 800; letter-spacing: -.01em; }
+  .brand small { display: block; font-size: calc(var(--u) * 1.9); color: #ffd9d9; font-weight: 500; letter-spacing: .02em; }
+  .tag { display: none; }
+
+  /* ---------- headline ---------- */
+  .hero { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 3.4); }
+  .kicker { font-size: calc(var(--u) * 2.6); font-weight: 600; font-style: italic; letter-spacing: .06em; color: #ffe08a; }
+  h1 { font-size: calc(var(--u) * 7.2); line-height: .95; font-weight: 900; letter-spacing: -.01em; margin-top: calc(var(--u) * .8); text-transform: uppercase; text-shadow: 0 calc(var(--u) * .5) calc(var(--u) * 1.2) #0003; }
+  h1 .st { display: inline-block; width: .78em; height: .78em; vertical-align: -.02em; margin: 0 .01em; }
+  h1 .ny { display: block; font-size: .46em; letter-spacing: .02em; margin-top: .25em; background: linear-gradient(180deg, #fff1b8, #f2c14e 55%, #d39a20); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+  
+  .sub { margin-top: calc(var(--u) * 1.8); font-size: calc(var(--u) * 2.2); color: #e3f5ec; font-weight: 500; line-height: 1.35; max-width: 40ch; }
+
+  .off { position: relative; width: calc(var(--u) * 28); aspect-ratio: 1; display: grid; place-items: center; }
+  .off svg.burst { position: absolute; inset: 0; width: 100%; height: 100%; animation: none; filter: drop-shadow(0 calc(var(--u) * 1.2) calc(var(--u) * 2.5) #0009); }
+  .giftbox { position: absolute; width: 34%; right: -6%; bottom: -8%; filter: drop-shadow(0 calc(var(--u) * .6) calc(var(--u) * 1) #0007); z-index: 1; }
+  .off__txt { position: relative; text-align: center; color: var(--red-deep); line-height: .85; }
+  .off__txt b { display: block; font-size: calc(var(--u) * 12.5); font-weight: 900; letter-spacing: -.05em; }
+  .off__txt b sup { font-size: .45em; vertical-align: .72em; margin-left: .02em; }
+  .off__txt span { display: block; font-size: calc(var(--u) * 5); font-weight: 900; letter-spacing: .12em; margin-top: calc(var(--u) * .6); }
+  .off__txt small { display: block; font-size: calc(var(--u) * 1.75); font-weight: 700; letter-spacing: .06em; margin-top: calc(var(--u) * 1); color: #6b1212; text-transform: uppercase; }
+
+  /* ---------- services ---------- */
+  .grid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 2.8); }
+  .flyer[data-size='story'] .grid { margin-top: calc(var(--u) * 5); gap: calc(var(--u) * 2.4); }
+  .flyer[data-size='story'] .card__art { aspect-ratio: 16 / 11; }
+  .flyer[data-size='story'] h1 { font-size: calc(var(--u) * 7.4); }
+  .flyer[data-size='story'] .redpanel { height: calc(var(--u) * 24); width: 70%; }
+  .flyer[data-size='story'] .hero { margin-top: calc(var(--u) * 4.5); }
+  .flyer[data-size='story'] .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .flyer[data-size='story'] .sub { margin-inline: auto; }
+  .flyer[data-size='story'] .off { width: calc(var(--u) * 29); margin-top: calc(var(--u) * 1); }
+  .card { position: relative; border-radius: calc(var(--u) * 2.6); overflow: hidden; background: #fff; border: calc(var(--u) * .35) solid #f2c14e; display: flex; flex-direction: column; box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 3) #0006; }
+  .card__art { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+  .card__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card__art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .card__txt { padding: calc(var(--u) * 1.3) calc(var(--u) * 1.6) calc(var(--u) * 1.5); }
+  .card b { display: block; font-size: calc(var(--u) * 2.1); font-weight: 800; line-height: 1.15; }
+  .card small { display: block; margin-top: calc(var(--u) * .3); font-size: calc(var(--u) * 1.5); color: #4c6b5c; font-weight: 500; }
+  .card b { color: #075a3f; }
+  .flyer[data-size='story'] .card b { font-size: calc(var(--u) * 2.4); }
+  .flyer[data-size='story'] .card small { font-size: calc(var(--u) * 1.75); }
+  .card .pct { position: absolute; top: calc(var(--u) * 1.2); right: calc(var(--u) * 1.2); padding: calc(var(--u) * .5) calc(var(--u) * 1.2); border-radius: 999px; background: #c8161f; color: #fff; box-shadow: 0 2px 0 #8e0f16; font-weight: 900; font-size: calc(var(--u) * 1.6); }
+
+  /* ---------- bottom ---------- */
+  .bottom { position: relative; margin-top: auto; padding-top: calc(var(--u) * 2.4); display: grid; grid-template-columns: 1fr auto; gap: calc(var(--u) * 2.5); align-items: center; }
+  .code { display: inline-flex; align-items: center; gap: calc(var(--u) * 1.4); padding: calc(var(--u) * 1.1) calc(var(--u) * 1.8); border: calc(var(--u) * .3) dashed #ffe08a; border-radius: calc(var(--u) * 1.4); font-size: calc(var(--u) * 2.1); color: #fff; background: #0006; }
+  .code b { font-size: calc(var(--u) * 3); color: #ffe08a; letter-spacing: .08em; }
+  .valid { margin-top: calc(var(--u) * 1.4); font-size: calc(var(--u) * 1.9); color: #e3f5ec; }
+  .valid strong { color: #fff; }
+  .contact { display: grid; gap: calc(var(--u) * 1.1); justify-items: end; }
+  .cta { display: inline-flex; align-items: center; gap: calc(var(--u) * 1.2); padding: calc(var(--u) * 1.6) calc(var(--u) * 3.2); border-radius: 999px; background: linear-gradient(180deg, #fff1b8, #f2c14e 50%, #c8901c); color: #5a0b10; font-weight: 900; font-size: calc(var(--u) * 2.8); letter-spacing: .02em; box-shadow: 0 calc(var(--u) * .45) 0 #9c6a10, 0 calc(var(--u) * 1.2) calc(var(--u) * 2.4) #0005; }
+  .line { display: flex; align-items: center; gap: calc(var(--u) * 1); font-size: calc(var(--u) * 2.1); font-weight: 600; }
+  .line svg { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); }
+  .fine { position: relative; margin-top: calc(var(--u) * 1.8); font-size: calc(var(--u) * 1.4); color: #bfe3d2; text-align: center; }
+</style>
+</head>
+<body>
+<div class="flyer" id="flyer">
+  <!-- fairy lights across the top -->
+  <svg class="lights" viewBox="0 0 1000 130" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-10 18 Q 125 95 250 30 T 500 30 T 750 30 T 1010 18" fill="none" stroke="#ffffff40" stroke-width="2"/>
+    <g id="bulbs"></g>
+  </svg>
+  <svg class="snow" id="snow" aria-hidden="true"></svg>
+  <div class="glow" style="width:40%;height:25%;left:55%;top:16%;background:#ffe08a33"></div>
+  <svg class="redpanel" id="redpanel" viewBox="0 0 640 190" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <svg class="deco" id="deco" aria-hidden="true"></svg>
+
+  <header class="top">
+    <div class="brand">
+      <span class="seal"><img src="assets/logo.png" alt="" />
+        <svg class="hat" viewBox="0 0 24 24"><path d="M3.5 17C4 9.5 8.5 3.5 15 3c2.3-.2 4 1.2 4.6 3.2L17.6 8.4C19.2 10.7 20 13.6 20.2 17z" fill="#d62828"/><circle cx="19.6" cy="5.4" r="2.4" fill="#fff"/><rect x="2" y="15.4" width="19.5" height="5.2" rx="2.6" fill="#fff"/></svg>
+      </span>
+      <span><b>JayTech9</b><small>Websites · Systems · Data · Design</small></span>
+    </div>
+    <span class="tag" data-w="tag"></span>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="kicker" data-w="kicker"></p>
+      <h1 data-w="headline"></h1>
+      <p class="sub" data-w="sub"></p>
+    </div>
+    <div class="off" aria-label="20 percent off">
+      <svg class="burst" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <radialGradient id="gold" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#f6c453"/><stop offset="1" stop-color="#d99a1e"/></radialGradient>
+        </defs>
+        <path id="burstPath" fill="url(#gold)" stroke="#fff6d8" stroke-width="2"/>
+        <circle cx="100" cy="100" r="70" fill="none" stroke="#8e1b1b33" stroke-width="2" stroke-dasharray="3 5"/>
+      </svg>
+      <svg class="giftbox" viewBox="0 0 100 110" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#b9821a"/></linearGradient></defs>
+        <rect x="8" y="42" width="84" height="64" rx="5" fill="#141c19"/><rect x="2" y="30" width="96" height="18" rx="4" fill="#1f2a26"/><rect x="42" y="30" width="16" height="76" fill="url(#gg)"/><rect x="2" y="36" width="96" height="6" fill="url(#gg)" opacity=".0"/>
+        <path d="M50 31c-30-34-46 2 0 0 46 2 30-34 0 0z" fill="url(#gg)" stroke="#b9821a" stroke-width="2"/><path d="M50 31l-18 26M50 31l18 26" stroke="url(#gg)" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="31" r="6" fill="#e8b33c"/></svg>
+      <div class="off__txt"><b data-w="pct"></b><span>OFF</span><small data-w="offnote"></small></div>
+    </div>
+  </section>
+
+  <section class="grid" id="grid"></section>
+
+  <footer class="bottom">
+    <div>
+      <span class="code">Use code <b data-w="code"></b></span>
+      <p class="valid" data-w="valid"></p>
+    </div>
+    <div class="contact">
+      <span class="cta" data-w="cta"></span>
+      <span class="line"><svg viewBox="0 0 24 24"><path fill="#25d366" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.43 9.88-9.88 9.88M20.46 3.49A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.31-1.65a11.88 11.88 0 0 0 5.68 1.45c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.48-8.41"/></svg><span data-w="phone"></span></span>
+      <span class="line"><svg viewBox="0 0 24 24"><path fill="#9be870" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.9a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4a14 14 0 0 1 1.9 4h-3.8A14 14 0 0 1 12 4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4zm.8 2h2.9c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.3 6.7 8 8zm4 12a14 14 0 0 1-1.9-4h3.8A14 14 0 0 1 12 20zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4z"/></svg><span data-w="web"></span></span>
+    </div>
+  </footer>
+  <p class="fine" data-w="fine"></p>
+</div>
+
+<script>
+  // ---------- Words (edit here) ----------
+  const W = {
+    tag: 'Christmas & New Year offer',
+    kicker: 'We wish you a',
+    headline: 'Merry<br>Christm<svg class="st" viewBox="-11 -11 22 22"><path d="M0-10 2.9-3.1 10-3.1 4.3 1.2 6.5 8.1 0 3.8-6.5 8.1-4.3 1.2-10-3.1-2.9-3.1Z" fill="url(#fg)"/></svg>s<span class="ny">&amp; Happy New Year</span>',
+    sub: 'Festive sale: start 2027 with a fresh brand, a website that sells and systems that save you time.',
+    pct: '20<sup>%</sup>',
+    offnote: 'on all services',
+    code: 'XMAS20',
+    valid: 'Valid <strong>1 Dec 2026 – 7 Jan 2027</strong>',
+    cta: 'ORDER NOW! · jaytech9.com',
+    phone: 'Call / WhatsApp +233 50 618 1501',
+    web: 'jaytech9.com · @jaytech9.9',
+    fine: '20% off the quoted price of new orders confirmed (70% deposit paid) within the offer period.',
+  };
+  const SERVICES = [
+    { t: 'Websites & web apps', s: 'Fast, mobile-friendly, ready to sell', art: 'web' },
+    { t: 'Business systems', s: 'Stock, sales, records, CRM', img: 'assets/systems.webp' },
+    { t: 'Data dashboards', s: 'Your numbers, clear at a glance', art: 'dash' },
+    { t: 'Brand & print design', s: 'Logos, flyers, banners, cards', art: 'design' },
+    { t: 'Promo videos', s: 'Reels and adverts for social media', art: 'video' },
+    { t: 'AgriTech solutions', s: 'Farm records, carbon credits', img: 'assets/agritech.webp' },
+  ];
+
+  // ---------- Illustrations (drawn, so they stay sharp at any size) ----------
+  const ART = {
+    web: `<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="wb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a7fc0"/><stop offset="1" stop-color="#00507c"/></linearGradient></defs>
+      <rect width="300" height="200" fill="url(#wb)"/><circle cx="260" cy="20" r="70" fill="#ffffff12"/>
+      <rect x="40" y="40" width="170" height="108" rx="8" fill="#0d2233"/><rect x="46" y="46" width="158" height="96" rx="4" fill="#f4f8fb"/>
+      <rect x="46" y="46" width="158" height="14" fill="#0068a1"/><circle cx="54" cy="53" r="3" fill="#9be870"/>
+      <rect x="56" y="68" width="70" height="8" rx="4" fill="#10293a"/><rect x="56" y="80" width="54" height="8" rx="4" fill="#6fd04a"/>
+      <rect x="56" y="96" width="80" height="4" rx="2" fill="#b9c9d4"/><rect x="56" y="104" width="64" height="4" rx="2" fill="#b9c9d4"/>
+      <rect x="56" y="116" width="40" height="12" rx="6" fill="#6fd04a"/><rect x="142" y="68" width="52" height="60" rx="6" fill="#dfeef7"/>
+      <path d="M150 116l12-16 10 10 8-6 8 12z" fill="#0068a1"/><circle cx="178" cy="82" r="6" fill="#f6c453"/>
+      <path d="M28 148h194l-10 10H38z" fill="#0d2233"/>
+      <rect x="216" y="70" width="52" height="96" rx="9" fill="#0d2233"/><rect x="220" y="78" width="44" height="80" rx="4" fill="#f4f8fb"/>
+      <rect x="220" y="78" width="44" height="10" fill="#0068a1"/><rect x="225" y="94" width="30" height="5" rx="2.5" fill="#10293a"/>
+      <rect x="225" y="103" width="22" height="5" rx="2.5" fill="#6fd04a"/><rect x="225" y="114" width="34" height="18" rx="3" fill="#dfeef7"/>
+      <rect x="225" y="138" width="34" height="9" rx="4.5" fill="#6fd04a"/></svg>`,
+    dash: `<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><rect width="300" height="200" fill="#eef4f8"/>
+      <rect x="18" y="18" width="264" height="164" rx="12" fill="#fff"/><rect x="30" y="30" width="70" height="8" rx="4" fill="#10293a"/>
+      <rect x="30" y="48" width="74" height="34" rx="7" fill="#e6f1f8"/><rect x="36" y="55" width="30" height="5" rx="2.5" fill="#5b7383"/><rect x="36" y="65" width="44" height="9" rx="4" fill="#0068a1"/>
+      <rect x="112" y="48" width="74" height="34" rx="7" fill="#e3f7e9"/><rect x="118" y="55" width="30" height="5" rx="2.5" fill="#5b7383"/><rect x="118" y="65" width="40" height="9" rx="4" fill="#1e7a0b"/>
+      <g fill="#0068a1"><rect x="36" y="140" width="14" height="28" rx="3"/><rect x="58" y="124" width="14" height="44" rx="3"/><rect x="80" y="132" width="14" height="36" rx="3"/><rect x="102" y="110" width="14" height="58" rx="3"/><rect x="124" y="100" width="14" height="68" rx="3" fill="#6fd04a"/><rect x="146" y="116" width="14" height="52" rx="3"/></g>
+      <path d="M36 112 L65 98 L94 104 L123 86 L152 90" fill="none" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="232" cy="112" r="38" fill="none" stroke="#e6f1f8" stroke-width="16"/><circle cx="232" cy="112" r="38" fill="none" stroke="#0068a1" stroke-width="16" stroke-dasharray="150 239" transform="rotate(-90 232 112)"/>
+      <circle cx="232" cy="112" r="38" fill="none" stroke="#6fd04a" stroke-width="16" stroke-dasharray="55 239" stroke-dashoffset="-150" transform="rotate(-90 232 112)"/>
+      <text x="232" y="118" text-anchor="middle" font-family="Inter" font-weight="800" font-size="16" fill="#10293a">72%</text></svg>`,
+    design: `<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8e1b1b"/><stop offset="1" stop-color="#d62828"/></linearGradient><linearGradient id="dg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#154f12"/><stop offset="1" stop-color="#2a8a1c"/></linearGradient></defs>
+      <rect width="300" height="200" fill="#fbe9d6"/><circle cx="40" cy="30" r="60" fill="#f6c45333"/>
+      <g transform="rotate(-9 110 100)"><rect x="52" y="22" width="104" height="146" rx="6" fill="url(#dg2)"/><rect x="66" y="40" width="60" height="9" rx="4" fill="#fff"/><rect x="66" y="54" width="44" height="6" rx="3" fill="#9be870"/><circle cx="104" cy="112" r="26" fill="#ffffff22"/><path d="M92 112l8-14 8 14z" fill="#f6c453"/><rect x="66" y="146" width="44" height="9" rx="4.5" fill="#f6c453"/></g>
+      <g transform="rotate(7 200 100)"><rect x="150" y="30" width="104" height="146" rx="6" fill="url(#dg)"/><text x="202" y="76" text-anchor="middle" font-family="Inter" font-weight="900" font-size="22" fill="#fff">SALE</text><text x="202" y="112" text-anchor="middle" font-family="Inter" font-weight="900" font-size="30" fill="#f6c453">20%</text><rect x="168" y="132" width="68" height="8" rx="4" fill="#ffffffaa"/><rect x="178" y="146" width="48" height="6" rx="3" fill="#ffffff77"/></g>
+      <g transform="rotate(-4 230 170)"><rect x="176" y="150" width="96" height="44" rx="5" fill="#0d2233"/><circle cx="194" cy="172" r="9" fill="#9be870"/><rect x="210" y="164" width="48" height="6" rx="3" fill="#fff"/><rect x="210" y="175" width="34" height="5" rx="2.5" fill="#8fb0c4"/></g>
+      <path d="M30 180 l40-40 8 8-40 40-12 4z" fill="#10293a"/><path d="M70 140l8 8 6-6-8-8z" fill="#f6c453"/></svg>`,
+    video: `<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f3b73"/><stop offset="1" stop-color="#0b1d3a"/></linearGradient></defs>
+      <rect width="300" height="200" fill="url(#vg)"/><g fill="#ffd166" opacity=".9"><circle cx="40" cy="40" r="3"/><circle cx="260" cy="30" r="2.5"/><circle cx="230" cy="70" r="2"/><circle cx="70" cy="80" r="2"/></g>
+      <rect x="54" y="34" width="192" height="116" rx="12" fill="#ffffff14" stroke="#ffffff44"/><circle cx="150" cy="92" r="28" fill="#fff"/><path d="M142 78v28l24-14z" fill="#d62828"/>
+      <rect x="66" y="132" width="168" height="5" rx="2.5" fill="#ffffff33"/><rect x="66" y="132" width="96" height="5" rx="2.5" fill="#6fd04a"/><circle cx="162" cy="134.5" r="6" fill="#fff"/>
+      <g fill="#ffffff55"><rect x="20" y="166" width="38" height="22" rx="4"/><rect x="66" y="166" width="38" height="22" rx="4"/><rect x="112" y="166" width="38" height="22" rx="4" fill="#f6c45399"/><rect x="158" y="166" width="38" height="22" rx="4"/><rect x="204" y="166" width="38" height="22" rx="4"/><rect x="250" y="166" width="38" height="22" rx="4"/></g></svg>`,
+  };
+
+  // ---------- Build ----------
+  const size = new URLSearchParams(location.search).get('size') || 'post';
+  const flyer = document.getElementById('flyer');
+  flyer.dataset.size = size;
+  document.querySelectorAll('[data-w]').forEach((el) => (el.innerHTML = W[el.dataset.w]));
+  document.getElementById('grid').innerHTML = SERVICES.map((s) =>
+    `<article class="card"><div class="card__art">${s.img ? `<img src="${s.img}" alt="">` : ART[s.art]}</div><span class="pct">−20%</span><div class="card__txt"><b>${s.t}</b><small>${s.s}</small></div></article>`).join('');
+
+  // starburst behind 20%
+  const pts = []; const N = 28;
+  for (let i = 0; i < N * 2; i++) { const r = i % 2 ? 84 : 98; const a = (Math.PI * i) / N; pts.push(`${100 + r * Math.cos(a)},${100 + r * Math.sin(a)}`); }
+  document.getElementById('burstPath').setAttribute('d', `M${pts.join('L')}Z`);
+
+  // fairy-light bulbs along the wire
+  const colors = ['#ffd166', '#ef476f', '#9be870', '#4cc9f0', '#ffffff'];
+  const wire = document.querySelector('.lights path');
+  const L = wire.getTotalLength(); let g = '';
+  for (let i = 1; i < 26; i++) { const p = wire.getPointAtLength((L * i) / 26); const c = colors[i % colors.length];
+    g += `<circle cx="${p.x}" cy="${p.y + 7}" r="9" fill="${c}" opacity=".25"/><rect x="${p.x - 3}" y="${p.y}" width="6" height="5" fill="#556"/><ellipse cx="${p.x}" cy="${p.y + 10}" rx="4.2" ry="6" fill="${c}"/>`; }
+  document.getElementById('bulbs').innerHTML = g;
+
+  // snowflakes (fixed seed, so every export looks the same)
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const snow = document.getElementById('snow');
+  const box = flyer.getBoundingClientRect(); snow.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+  let s = '';
+  for (let i = 0; i < 90; i++) s += `<circle cx="${rnd() * box.width}" cy="${rnd() * box.height}" r="${(0.6 + rnd() * 2.4) * box.width / 1080}" fill="#fff" opacity="${0.15 + rnd() * 0.45}"/>`;
+  snow.innerHTML = s;
+  // ---------- Christmas decoration: red curled panel, pine branches, gold stars, baubles, gift, candy cane ----------
+  const fb = flyer.getBoundingClientRect(); const FW = fb.width, FH = fb.height, u = FW / 100;
+  const defs = `<defs>
+    <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#b9821a"/></linearGradient>
+    <radialGradient id="bb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6d0"/><stop offset=".5" stop-color="#e8b33c"/><stop offset="1" stop-color="#8a5c0c"/></radialGradient>
+    <radialGradient id="bw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c4c0"/></radialGradient>
+    <linearGradient id="cu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ececec"/><stop offset="1" stop-color="#b8b8b8"/></linearGradient>
+    <pattern id="cane" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#fff"/><rect width="5" height="10" fill="#d62828"/></pattern></defs>`;
+  // red panel with a curled edge (like turning a page)
+  document.getElementById('redpanel').innerHTML = defs.replace(/id="/g, 'id="r-').replace(/url\(#/g, 'url(#r-') +
+    `<linearGradient id="rp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0212f"/><stop offset="1" stop-color="#a50f1c"/></linearGradient>
+     <path d="M0 0H600C585 40 610 80 560 120 520 150 470 160 440 190H0Z" fill="url(#rp)"/>
+     <path d="M600 0C585 40 610 80 560 120 520 150 470 160 440 190H470C500 168 540 150 572 116 612 74 596 36 628 0Z" fill="url(#r-cu)"/>
+     <path d="M600 0C585 40 610 80 560 120 520 150 470 160 440 190" fill="none" stroke="#0003" stroke-width="3"/>`;
+  const pine = (x, y, ang, len, scale = 1) => {
+    let g = `<g transform="translate(${x} ${y}) rotate(${ang}) scale(${scale})"><path d="M0 0 Q ${len * 0.5} ${len * 0.06} ${len} 0" stroke="#4a2f16" stroke-width="3" fill="none"/>`;
+    for (let i = 6; i < len; i += 5) {
+      const l = 30 - (i / len) * 16; const c = ['#1d6b38', '#24803f', '#155c2f', '#2f9a4c'][Math.floor(i / 5) % 4];
+      g += `<path d="M${i} 0 q ${l * 0.3} ${-l * 0.5} ${l * 0.75} ${-l}" stroke="${c}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M${i} 0 q ${l * 0.3} ${l * 0.5} ${l * 0.75} ${l}" stroke="${c}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M${i} 0 l ${l * 0.9} 0" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`;
+    }
+    return g + '</g>';
+  };
+  const star = (x, y, r, rot = 0) => `<path transform="translate(${x} ${y}) rotate(${rot}) scale(${r / 10})" d="M0-10 2.9-3.1 10-3.1 4.3 1.2 6.5 8.1 0 3.8-6.5 8.1-4.3 1.2-10-3.1-2.9-3.1Z" fill="url(#fg)" stroke="#fff6d0" stroke-width=".6"/>`;
+  const bauble = (x, y, r, fill = 'url(#bb)') => `<line x1="${x}" y1="${y - r * 2.6}" x2="${x}" y2="${y - r}" stroke="#f2c14e" stroke-width="1.5"/><rect x="${x - r * .3}" y="${y - r * 1.2}" width="${r * .6}" height="${r * .4}" rx="1" fill="#c9a23a"/><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/><path d="M${x - r * .7} ${y} q ${r * .7} ${r * .35} ${r * 1.4} 0" stroke="#fff8" stroke-width="1.2" fill="none"/>`;
+  const gift = (x, y, w) => `<g transform="translate(${x} ${y})"><rect x="0" y="${w * .25}" width="${w}" height="${w * .8}" rx="${w * .05}" fill="#111a17"/><rect x="${-w * .05}" y="${w * .12}" width="${w * 1.1}" height="${w * .2}" rx="${w * .04}" fill="#1c2724"/><rect x="${w * .42}" y="${w * .12}" width="${w * .16}" height="${w * .93}" fill="url(#fg)"/><path d="M${w * .5} ${w * .14} c ${-w * .45} ${-w * .45} ${-w * .6} ${w * .05} 0 0 c ${w * .6} ${w * .05} ${w * .45} ${-w * .45} 0 0z" fill="url(#fg)" stroke="#b9821a" stroke-width="1"/><path d="M${w * .5} ${w * .14} l ${-w * .25} ${w * .32} M${w * .5} ${w * .14} l ${w * .25} ${w * .32}" stroke="url(#fg)" stroke-width="${w * .07}"/></g>`;
+  const cane = (x, y, h, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 ${h} V ${h * .25} a ${h * .18} ${h * .18} 0 0 1 ${h * .36} 0 v ${h * .08}" fill="none" stroke="#a11" stroke-width="${h * .11}" stroke-linecap="round"/><path d="M0 ${h} V ${h * .25} a ${h * .18} ${h * .18} 0 0 1 ${h * .36} 0 v ${h * .08}" fill="none" stroke="url(#cane)" stroke-width="${h * .085}" stroke-linecap="round"/></g>`;
+  let d = defs;
+  // top-right: hanging pine, baubles, stars
+  d += pine(FW + 20, -10, 150, 34 * u) + pine(FW + 30, 9 * u, 175, 26 * u, .9) + pine(FW + 10, 17 * u, 200, 18 * u, .8);
+  d += bauble(FW - 15 * u, 15 * u, 2.6 * u) + bauble(FW - 26 * u, 10 * u, 1.8 * u, 'url(#bw)') + bauble(FW - 6 * u, 23 * u, 2 * u);
+  d += star(FW - 33 * u, 5 * u, 2.6 * u, 12) + star(FW - 21 * u, 25 * u, 1.6 * u, -10) + star(FW - 40 * u, 20 * u, 1.2 * u);
+  // around the 20% badge: gift + candy cane
+  const off = document.querySelector('.off').getBoundingClientRect();
+  d += cane(off.left - fb.left - 1 * u, off.bottom - fb.top - 10 * u, 10 * u, -22);
+  // bottom-left pine + stars
+  d += pine(-20, FH - 1 * u, -14, 20 * u, .7);
+  // gold confetti
+  for (let i = 0; i < 26; i++) { const x = rnd() * FW, y = rnd() * FH; d += `<rect x="${x}" y="${y}" width="${.5 * u}" height="${1.1 * u}" rx="${.2 * u}" transform="rotate(${rnd() * 180} ${x} ${y})" fill="#f2c14e" opacity="${.35 + rnd() * .4}"/>`; }
+  const deco = document.getElementById('deco'); deco.setAttribute('viewBox', `0 0 ${FW} ${FH}`); deco.innerHTML = d;
+  // the star inside the headline needs the gold gradient on the page
+  document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute">${defs}</svg>`);
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

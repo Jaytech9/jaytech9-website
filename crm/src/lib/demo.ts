@@ -15,8 +15,11 @@ const projectNames: Record<string, string[]> = {
   'Data dashboards and analysis': ['Sales dashboard', 'Field data dashboard', 'Market research report'],
   'AgriTech and sustainability': ['Farmer registration app', 'Carbon credit records'],
   'Brand and print design': ['Logo and brand kit', 'Anniversary flyers', 'Launch banners'],
+  'Video and motion': ['Promo video', 'Product launch reel', 'Event highlights video'],
   'Domains, hosting and care': ['Domain and business email', 'Website care plan'],
 };
+// Every service in SERVICES needs a list above; this keeps demo mode from breaking when one is added.
+const namesFor = (service: string) => projectNames[service] ?? ['Client project'];
 const reviewText = [
   'They set up our stock system in two weeks. We now know exactly what is in the warehouse.',
   'The flyers and banners came out beautiful, and they were ready on time.',
@@ -100,7 +103,7 @@ export function makeDemoData(now: Date) {
     const created = rnd() * 175;
     const closedAgo = Math.max(0, created - 10 - rnd() * 20);
     return {
-      id: id(), client_id: c.id, title: pick(projectNames[service]) + ' · ' + (c.organisation ?? c.name),
+      id: id(), client_id: c.id, title: pick(namesFor(service)) + ' · ' + (c.organisation ?? c.name),
       service, value: Math.round((1500 + rnd() * 38000) / 100) * 100, stage,
       closed_at: stage === 'won' || stage === 'lost' ? at(closedAgo) : null,
       created_at: at(created), updated_at: at(Math.min(created, closedAgo + 1)),
@@ -114,7 +117,7 @@ export function makeDemoData(now: Date) {
     const start = 10 + i * 9;
     const progress = status === 'delivered' ? 100 : status === 'planning' ? 5 : status === 'review' ? 90 : 20 + Math.round(rnd() * 60);
     return {
-      id: id(), client_id: c.id, title: pick(projectNames[service]) + ' · ' + (c.organisation ?? c.name), service, status, progress,
+      id: id(), client_id: c.id, title: pick(namesFor(service)) + ' · ' + (c.organisation ?? c.name), service, status, progress,
       value: Math.round((3000 + rnd() * 30000) / 100) * 100,
       start_date: at(start).slice(0, 10), due_date: at(-(Math.round(rnd() * 30) - (status === 'delivered' ? 40 : 3))).slice(0, 10),
       show_on_website: status === 'delivered' || i === 1, website_summary: status === 'delivered' ? 'A clear, simple system the team uses every day.' : null,

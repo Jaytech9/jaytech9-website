@@ -32,6 +32,7 @@ const viewerData = pieces.map((p) => ({
   platform: p.data.platform ? platforms[p.data.platform].label : '',
   platformGlyph: p.data.platform ? glyphs[platforms[p.data.platform].glyph] : '',
   postUrl: p.data.postUrl ?? '',
+  links: p.links.map((l) => ({ label: platforms[l.platform].label, glyph: glyphs[platforms[l.platform].glyph], url: l.url })),
   placeholder: p.data.placeholder,
 }));
 ---
@@ -222,10 +223,7 @@ const viewerData = pieces.map((p) => ({
     <div class="viewer__foot">
       <p class="viewer__note"></p>
       <div class="viewer__links">
-        <a class="viewer__platform" href="#" target="_blank" rel="noopener" hidden>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="" /></svg>
-          <span></span>
-        </a>
+        <span class="viewer__socials"></span>
         <a class="button viewer__cta" href="/order/?service=design">Order a design like this</a>
       </div>
     </div>
@@ -259,6 +257,7 @@ const viewerData = pieces.map((p) => ({
     platform: string;
     platformGlyph: string;
     postUrl: string;
+    links: { label: string; glyph: string; url: string }[];
     placeholder: boolean;
   };
 
@@ -354,7 +353,7 @@ const viewerData = pieces.map((p) => ({
     const spinWrap = $<HTMLElement>('.viewer__spin');
     const range = $<HTMLInputElement>('.viewer__range');
     const video = $<HTMLVideoElement>('.viewer__video');
-    const platformLink = $<HTMLAnchorElement>('.viewer__platform');
+    const socialsEl = $<HTMLElement>('.viewer__socials');
     const zoomTools = Array.from(dialog.querySelectorAll<HTMLElement>('[data-act^="zoom"]'));
     let current = 0;
     let scale = 1;
@@ -394,12 +393,33 @@ const viewerData = pieces.map((p) => ({
         video.removeAttribute('src');
         video.load();
       }
-      platformLink.hidden = !p.postUrl;
-      if (p.postUrl) {
-        platformLink.href = p.postUrl;
-        platformLink.querySelector('path')!.setAttribute('d', p.platformGlyph);
-        platformLink.querySelector('span')!.textContent = `Watch on ${p.platform || 'social media'}`;
-      }
+      // One button per social post the piece was shared on.
+      const cidAttr = socialsEl.getAttributeNames().find((a) => a.startsWith('data-astro-cid-'));
+      socialsEl.replaceChildren(
+        ...p.links.map((l) => {
+          const a = document.createElement('a');
+          a.className = 'viewer__platform';
+          a.href = l.url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          const ns = 'http://www.w3.org/2000/svg';
+          const svg = document.createElementNS(ns, 'svg');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('width', '18');
+          svg.setAttribute('height', '18');
+          svg.setAttribute('aria-hidden', 'true');
+          const path = document.createElementNS(ns, 'path');
+          path.setAttribute('fill', 'currentColor');
+          path.setAttribute('d', l.glyph);
+          svg.append(path);
+          const span = document.createElement('span');
+          span.textContent = `${p.video ? 'Watch' : 'See it'} on ${l.label}`;
+          a.append(svg, span);
+          if (cidAttr) [a, svg, path, span].forEach((el) => el.setAttribute(cidAttr, ''));
+          return a;
+        }),
+      );
+      socialsEl.hidden = p.links.length === 0;
       flipped = false;
       flip.classList.remove('is-flipped');
       zoomTo(1);
@@ -602,6 +622,7 @@ const viewerData = pieces.map((p) => ({
   type Live = {
     id: string; title: string; category: string; year: number; client: string | null; note: string | null; alt: string | null;
     image_key: string; image_w: number; image_h: number; video_key: string | null; platform: string | null; post_url: string | null;
+    socials?: string | null;
   };
   type Meta = { labels: Record<string, string>; categories: string[]; platforms: Record<string, { label: string; glyph: string }> };
 
@@ -627,7 +648,8 @@ const viewerData = pieces.map((p) => ({
     const crm = live
       .filter((g) => g.image_key && meta.categories.includes(g.category))
       .map((g) => {
-        const plat = g.platform ? meta.platforms[g.platform] : undefined;
+        const links = liveLinks(g, meta);
+        const plat = links[0] ? meta.platforms[links[0].platform] : undefined;
         const p: Piece = {
           id: `crm-${g.id.slice(0, 8)}`,
           title: g.title,
@@ -642,7 +664,8 @@ const viewerData = pieces.map((p) => ({
           video: g.video_key ? media(g.video_key) : '',
           platform: plat?.label ?? '',
           platformGlyph: plat?.glyph ?? '',
-          postUrl: g.post_url ?? '',
+          postUrl: links[0]?.url ?? '',
+          links: links.map((l) => ({ label: meta.platforms[l.platform].label, glyph: meta.platforms[l.platform].glyph, url: l.url })),
           placeholder: false,
         };
         const old = list.find((x) => x.id === p.id);
@@ -704,6 +727,20 @@ const viewerData = pieces.map((p) => ({
     const soon = document.querySelector<HTMLElement>('.gempty--soon');
     if (wrap) wrap.hidden = lis.length === 0;
     if (soon) soon.hidden = lis.length > 0;
+  }
+
+  // Same rules as src/lib/designs.ts → crmLinks.
+  function liveLinks(g: Live, meta: Meta): { platform: string; url: string }[] {
+    const ok = (l: { platform?: unknown; url?: unknown }) =>
+      typeof l.platform === 'string' && l.platform in meta.platforms && typeof l.url === 'string' && /^https:\/\//.test(l.url);
+    if (g.socials) {
+      try {
+        const list = JSON.parse(g.socials) as { platform: string; url: string }[];
+        if (Array.isArray(list)) return list.filter(ok);
+      } catch { /* old columns below */ }
+    }
+    const one = { platform: g.platform && g.platform in meta.platforms ? g.platform : 'other', url: g.post_url ?? '' };
+    return ok(one) ? [one] : [];
   }
 
   function esc(s: string) {
@@ -1266,7 +1303,10 @@ const viewerData = pieces.map((p) => ({
     background: #ffffff33;
     color: var(--white);
   }
-  .viewer__platform[hidden] {
+  .viewer__socials {
+    display: contents;
+  }
+  .viewer__socials[hidden] {
     display: none;
   }
   .viewer__platform:focus-visible,
