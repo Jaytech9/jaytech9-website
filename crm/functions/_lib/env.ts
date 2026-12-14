@@ -10,6 +10,9 @@ export interface Env {
   WEBSITE_DEPLOY_HOOK?: string;  // website project → Settings → Builds → Deploy hooks
   ARKESEL_API_KEY?: string;      // SMS (arkesel.com)
   SMS_SENDER_ID?: string;        // registered sender name, e.g. JayTech9
+  SMS_LOW_CREDIT?: string;       // warn in the CRM when Arkesel SMS credits drop to this (default 20)
+  DATIFY_API_KEY?: string;       // JayTech Data Package: lets the CRM show the Datify wallet balance (secret)
+  DATIFY_LOW_BALANCE?: string;   // GH₵; warn in the CRM below this (default 50)
   RESEND_API_KEY?: string;       // email (resend.com)
   EMAIL_FROM?: string;           // e.g. JayTech9 <info@jaytech9.com>
   DEV_USER_EMAIL?: string;       // LOCAL TESTING ONLY: signs you in on localhost without Cloudflare Access

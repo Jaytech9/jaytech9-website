@@ -388,7 +388,7 @@ const waStarters = [
     // ?product=buildsmart (from a product page) starts the description for them.
     const preProduct = new URLSearchParams(location.search).get('product');
     const detailsBox = form.querySelector<HTMLTextAreaElement>('[name="details"]');
-    const productNames: Record<string, string> = { buildsmart: 'BuildSmart', 'field-reporting-dashboard': 'the field reporting dashboard', 'donation-management': 'the donation management system', 'carbon-credits': 'the carbon credits project' };
+    const productNames: Record<string, string> = { buildsmart: 'BuildSmart', 'field-reporting-dashboard': 'the field reporting dashboard', 'donation-management': 'the donation management system', 'carbon-credits': 'the carbon credits project', 'data-package': 'JayTech Data Package' };
     if (preProduct && productNames[preProduct] && detailsBox && !detailsBox.value) {
       detailsBox.value = `I’d like a walkthrough of ${productNames[preProduct]}. `;
     }

@@ -21,17 +21,21 @@ export const TABLES = {
   order_updates: [],
   order_files: [],
   payments: [],
+  // JayTech Data Package (migration 0008). Orders are created by the website's checkout; the CRM only
+  // updates their status (mark sent / failed / refunded) and notes.
+  data_bundles: ['network', 'label', 'size_mb', 'validity', 'price', 'cost', 'provider_code', 'active', 'sort', 'created_at', 'updated_at'],
+  data_orders: ['status', 'delivered_at', 'provider_ref', 'notes'],
 } as const;
 export type Table = keyof typeof TABLES;
 
 export const KEY: Partial<Record<Table, string>> = { site_sections: 'key' };              // primary key if not "id"
-export const ORDER: Partial<Record<Table, string>> = { site_sections: 'sort ASC', blocked_times: 'day ASC, slot ASC', gallery_items: 'sort ASC, created_at DESC', brand_logos: 'sort ASC, created_at ASC', seasons: 'updated_at DESC' };        // default: newest first
-export const BOOLS = new Set(['marketing_opt_in', 'show_on_website', 'consent', 'enabled', 'done', 'consent_review', 'consent_portfolio', 'featured', 'show']);
+export const ORDER: Partial<Record<Table, string>> = { site_sections: 'sort ASC', blocked_times: 'day ASC, slot ASC', gallery_items: 'sort ASC, created_at DESC', brand_logos: 'sort ASC, created_at ASC', seasons: 'updated_at DESC', data_bundles: 'network ASC, sort ASC, size_mb ASC' };        // default: newest first
+export const BOOLS = new Set(['marketing_opt_in', 'show_on_website', 'consent', 'enabled', 'done', 'consent_review', 'consent_portfolio', 'featured', 'show', 'active']);
 export const JSONS = new Set(['audience_spec']);
-export const HAS_UPDATED_AT = new Set<Table>(['deals', 'projects', 'site_sections', 'orders', 'gallery_items', 'brand_logos', 'seasons']);
+export const HAS_UPDATED_AT = new Set<Table>(['deals', 'projects', 'site_sections', 'orders', 'gallery_items', 'brand_logos', 'seasons', 'data_bundles', 'data_orders']);
 export const ADMIN_ONLY_WRITE = new Set<Table>(['staff']);
 export const READ_ONLY = new Set<Table>(['order_updates', 'order_files', 'payments']);
-export const NO_CREATE_DELETE = new Set<Table>(['orders']);   // new orders go through /api/order
+export const NO_CREATE_DELETE = new Set<Table>(['orders', 'data_orders']);   // new orders go through /api/order
 
 export const isTable = (t: string): t is Table => Object.prototype.hasOwnProperty.call(TABLES, t);
 

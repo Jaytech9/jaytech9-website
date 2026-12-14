@@ -2,6 +2,26 @@
 
 What changed for customers and staff. Newest first. Dates are when it went live (or was committed).
 
+## 2026-12-14
+
+### Website
+- **JayTech Data Package** added to Products (card, illustration and its own page).
+- **Data shop at /data/**: choose MTN, Telecel or AirtelTigo, pick a bundle, enter the number, pay by Mobile
+  Money or card through Paystack. Order page shows payment and delivery live. Warns when a number doesn't
+  match the network. Stays on "opening soon" until switched on (`DATA_SHOP_OPEN`).
+- Bundles are sent automatically through **Datify** (reseller account opened 14 Dec 2026) once `DATIFY_API_KEY`
+  is set; Datify's webhook (`/api/data/datify-webhook`) marks them sent or failed. Without the key, paid orders
+  wait for the team.
+- Terms: new "JayTech Data Package" section (wrong numbers, refunds for bundles we can't send).
+
+### CRM
+- **Data sales** screen: set bundles and prices (with your cost and margin), see sales and profit, and send,
+  fail or refund orders. Needs migration `0008_data_shop.sql`.
+- **Balances with Top up links** on Data sales (Datify wallet, Arkesel SMS credit). The bell warns when SMS
+  credit is 20 texts or fewer, or the Datify wallet is under GH₵ 50; clicking opens the top-up page.
+- Text alerts to the owner only when it matters: the Datify wallet can't cover an order (sent as the buyer
+  starts paying), an order can't be sent or fails, or an order is above GH₵ 50. Ordinary sales: CRM only.
+
 ## 2026-12-11
 
 ### Website

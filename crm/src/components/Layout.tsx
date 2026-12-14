@@ -57,6 +57,7 @@ export default function Layout() {
           {item('/projects', 'folder', 'Projects')}
           {item('/messages', 'send', 'Messages')}
           {item('/donations', 'heart', 'Donations')}
+          {item('/data-sales', 'phone', 'Data sales')}
           <p className="nav__group">Website</p>
           {item('/website', 'globe', 'Website sections')}
           {item('/gallery', 'eye', 'Gallery')}

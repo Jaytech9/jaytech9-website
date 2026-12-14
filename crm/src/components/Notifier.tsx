@@ -40,6 +40,8 @@ export function chime(urgent = false) {
 
 export default function Notifier() {
   const nav = useNavigate();
+  // Top-up alerts link to Arkesel or Datify: open those in a new tab, everything else inside the CRM.
+  const go = (href: string) => (/^https?:\/\//.test(href) ? window.open(href, '_blank', 'noopener') : nav(href));
   const [items, setItems] = useState<Item[]>([]);
   const [open, setOpen] = useState(false);
   const [sound, setSound] = useState(store.get('jt9-sound', 'on') === 'on');
@@ -57,7 +59,7 @@ export default function Notifier() {
         body: reminder ? fresh.slice(0, 3).map((i) => '• ' + i.title).join('\n') : fresh.length > 1 ? fresh.slice(0, 3).map((i) => '• ' + i.title).join('\n') : first.detail,
         icon: '/logo-512.png', tag: reminder ? 'jt9-reminder' : first.key,
       });
-      n.onclick = () => { window.focus(); nav(fresh.length === 1 ? first.href : '/'); if (fresh.length > 1) setOpen(true); n.close(); };
+      n.onclick = () => { window.focus(); go(fresh.length === 1 ? first.href : '/'); if (fresh.length > 1) setOpen(true); n.close(); };
     }
   }, [nav]);
 
@@ -120,7 +122,7 @@ export default function Notifier() {
             {!items.length && <li className="notif__empty"><Icon name="check" /> Nothing waiting. Nice work.</li>}
             {items.map((i) => (
               <li key={i.key}>
-                <button type="button" onClick={() => { setOpen(false); nav(i.href); }}>
+                <button type="button" onClick={() => { setOpen(false); go(i.href); }}>
                   <span className={`notif__dot notif__dot--${i.urgent ? 'urgent' : i.kind}`} aria-hidden="true" />
                   <span className="notif__text"><strong>{i.title}</strong>{i.detail && <span>{i.detail}</span>}</span>
                   <time className="muted">{ago(i.at)}</time>

@@ -11,6 +11,8 @@ EMAIL_FROM = "JayTech9 <info@jaytech9.com>"
 ACCESS_TEAM_DOMAIN = "https://spring-waterfall-b082.cloudflareaccess.com"
 ACCESS_AUD = "e778dea96e2cd4531b52689e3ca3d01cc59192910a12e4fe19b2e7c95cb2499f"
 ADMIN_EMAILS = "joneskwamehene@gmail.com,jaytech9.official@gmail.com"
+SMS_LOW_CREDIT = "20"         # bell warns at 20 SMS credits or fewer (Top up link to Arkesel)
+DATIFY_LOW_BALANCE = "50"     # bell warns when the Datify wallet is under GH₵ 50 (needs the DATIFY_API_KEY secret)
 
 [[d1_databases]]
 binding = "DB"

@@ -4,6 +4,16 @@ name = "jaytech9-website"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-10-01"
 
+# Plain settings (Cloudflare only lets you add SECRETS on the dashboard for this project; these deploy with the code).
+# Secrets go in Cloudflare → jaytech9-website → Settings → Variables and secrets:
+#   PAYSTACK_SECRET_KEY, DATIFY_API_KEY, DATIFY_WEBHOOK_SECRET, ARKESEL_API_KEY
+[vars]
+DATA_SHOP_OPEN = "0"          # "1" opens jaytech9.com/data for orders (after migration 0008 and bundles are added)
+SMS_SENDER_ID = "JayTech9"    # text alerts to the owner
+ALERT_PHONE = "0506181501"
+DATA_ALERT_ABOVE = "50"       # GH₵: text for data orders above this
+DATIFY_LOW_BALANCE = "50"     # GH₵: text when the Datify wallet drops below this
+
 [[d1_databases]]
 binding = "DB"
 database_name = "jaytech9"

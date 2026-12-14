@@ -1,0 +1,138 @@
+---
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import CaseAside from '../../components/CaseAside.astro';
+import Testimonials from '../../components/Testimonials.astro';
+---
+
+<Base
+  title="JayTech Data Package | JayTech9"
+  description="Affordable MTN, Telecel and AirtelTigo data bundles bought online. Pay with mobile money or card and the bundle goes straight to your number."
+  ogType="article"
+>
+  <article>
+    <header class="page-head">
+      <div class="wrap">
+        <p class="crumb">
+          <a href="/products/">Products</a>
+        </p>
+        <h1>JayTech Data Package</h1>
+        <p class="lede">
+          Affordable data bundles for MTN, Telecel and AirtelTigo, bought online and delivered straight to your number <em class="hl">in minutes</em>.
+        </p>
+        <a class="button" href="/data/">
+          Buy data
+        </a>
+      </div>
+    </header>
+    <div class="wrap overlap">
+        <dl class="facts facts-card">
+          <div>
+            <dt>Client</dt>
+            <dd>Our own product</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>
+              <span class="status" data-status="In development">
+                In development
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Year</dt>
+            <dd>2026</dd>
+          </div>
+          <div>
+            <dt>Built with</dt>
+            <dd>Cloudflare, Paystack</dd>
+          </div>
+        </dl>
+    </div>
+    <div class="wrap section case-body">
+      <div class="prose">
+        <h2 id="what-it-does">What it does</h2>
+        <p>
+          Pick your network, choose a bundle and enter the number it should go to. Pay with mobile money
+          or card through Paystack, and the data is sent to that number as soon as the payment clears.
+          No agent, no queue and no airtime conversion.
+        </p>
+        <h2 id="why-we-built-it">Why we built it</h2>
+        <p>
+          Data is one of the biggest everyday costs for students, workers and small businesses in Ghana.
+          JayTech Data Package keeps a small, fair margin on every bundle, so prices stay low and buying
+          data is quick and safe from any phone.
+        </p>
+      </div>
+      <CaseAside id="data-package" />
+    </div>
+  </article>
+  <Testimonials heading="What customers say" product="data-package" limit={1} />
+  <nav class="wrap next" aria-label="Next project">
+    <p class="muted">Next project</p>
+    <a href="/products/logalyzer/">Logalyzer</a>
+  </nav>
+  <CtaBand
+    heading="Need something like this?"
+    highlight="Let’s build yours."
+    text=""
+  />
+</Base>
+
+<style>
+  .crumb {
+    font-size: var(--step--1);
+    margin-bottom: 1rem;
+  }
+  .page-head h1 {
+    max-width: 20ch;
+  }
+  .facts {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: 1rem 2rem;
+    margin: 0;
+    display: grid;
+  }
+  .facts dt {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .facts dd {
+    margin: 0.2rem 0 0;
+    font-weight: 600;
+  }
+  .facts .status {
+    color: var(--ink);
+    font-size: var(--step-0);
+  }
+  .case-body {
+    padding-top: clamp(2.5rem, 6vw, 4rem);
+    padding-bottom: clamp(2.5rem, 6vw, 4rem);
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    align-items: start;
+  }
+  @media (width >= 56rem) {
+    .case-body {
+      grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+    }
+  }
+  .next {
+    padding-bottom: 0.5rem;
+    border-top: 1px solid var(--line);
+    padding-top: 2rem;
+  }
+  .next a {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-2);
+    color: var(--ink);
+    margin-top: 0.25rem;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .next a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+</style>

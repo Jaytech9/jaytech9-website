@@ -2,6 +2,7 @@
 // The top bar checks this every minute: new items ring a soft chime and show a desktop notification.
 import type { Ctx } from '../_lib/env';
 import { fail, json } from '../_lib/http';
+import { getBalances } from '../_lib/balances';
 
 export type Attention = {
   key: string;            // stable id, so the browser knows what it has already announced
@@ -76,6 +77,26 @@ export const onRequestPost = async (ctx: Ctx) => {
       items.push({ key: `review-${r.id}`, kind: 'review', title: `Review to approve from ${r.name}`, detail: `${'★'.repeat(r.rating || 0)}`, href: '/reviews', at: r.created_at });
 
     items.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent) || b.at.localeCompare(a.at));
+    // JayTech Data Package: paid orders that weren't sent, and failed ones the buyer must be refunded for.
+    type D = { id: string; ref: string; network: string; label: string; recipient: string; status: string; error: string | null; created_at: string; updated_at: string };
+    const net: Record<string, string> = { mtn: 'MTN', telecel: 'Telecel', at: 'AirtelTigo' };
+    for (const d of await all<D>("SELECT id, ref, network, label, recipient, status, error, created_at, updated_at FROM data_orders WHERE status IN ('paid', 'failed') OR (status = 'sending' AND updated_at < '${new Date(now - HOUR).toISOString()}')")) {
+      const low = d.error?.startsWith('Datify 402');
+      items.push({
+        key: `data-${d.status}-${d.id}`, kind: 'payment', urgent: true, href: '/data-sales', at: d.updated_at,
+        title: d.status === 'sending' ? `Data order ${d.ref}: still sending after an hour, check it on Datify` : d.status === 'paid' ? (low ? `Data order ${d.ref}: Datify wallet too low, top up and send` : `Data order ${d.ref}: paid, send it now`) : `Data order ${d.ref}: failed, refund the buyer`,
+        detail: `${net[d.network] ?? d.network} ${d.label} → ${d.recipient}${d.error && !low ? ' · ' + short(d.error, 60) : ''}`,
+      });
+    }
+    // Balances to top up. The link goes straight to the top-up page (opens in a new tab).
+    const bal = await getBalances(ctx.env).catch(() => null);
+    const day = new Date(now).toISOString().slice(0, 10);   // a fresh reminder each day while still low
+    if (bal?.sms?.low)
+      items.push({ key: `sms-low-${day}`, kind: 'payment', urgent: true, href: bal.sms.topup, at: bal.checked_at,
+        title: `SMS credit low: ${bal.sms.credits} text${bal.sms.credits === 1 ? '' : 's'} left`, detail: 'Top up Arkesel so sale and order alerts keep coming' });
+    if (bal?.datify?.low)
+      items.push({ key: `datify-low-${day}`, kind: 'payment', urgent: true, href: bal.datify.topup, at: bal.checked_at,
+        title: `Datify wallet low: GH₵ ${bal.datify.cedis.toFixed(2)}`, detail: 'Top up so data orders keep sending automatically' });
     return json({ items, checked_at: new Date(now).toISOString() });
   } catch (e) { return fail(e); }
 };

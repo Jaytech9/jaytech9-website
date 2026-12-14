@@ -20,6 +20,7 @@ const Donations = lazy(() => import('./pages/Donations'));
 const Gallery = lazy(() => import('./pages/Gallery'));
 const Logos = lazy(() => import('./pages/Logos'));
 const Seasons = lazy(() => import('./pages/Seasons'));
+const DataSales = lazy(() => import('./pages/DataSales'));
 
 export default function App() {
   const { user, ready } = useAuth();
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="enquiries" element={<Lazy><Enquiries /></Lazy>} />
         <Route path="orders" element={<Lazy><Orders /></Lazy>} />
         <Route path="donations" element={<Lazy><Donations /></Lazy>} />
+        <Route path="data-sales" element={<Lazy><DataSales /></Lazy>} />
         <Route path="clients" element={<Lazy><Clients /></Lazy>} />
         <Route path="pipeline" element={<Lazy><Pipeline /></Lazy>} />
         <Route path="projects" element={<Lazy><Projects /></Lazy>} />

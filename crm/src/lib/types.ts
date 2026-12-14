@@ -125,7 +125,22 @@ export const DESIGN_CATEGORIES: { id: string; label: string }[] = [
   { id: 'packaging-merch', label: 'Packaging & merch' },
 ]; // keep in step with src/content.config.ts → designCategories
 
+// JayTech Data Package (website /data/). Money in pesewas.
+export type DataNetwork = 'mtn' | 'telecel' | 'at';
+export const DATA_NETWORKS: Record<DataNetwork, string> = { mtn: 'MTN', telecel: 'Telecel', at: 'AirtelTigo' };
+export interface DataBundle {
+  id: Id; network: DataNetwork; label: string; size_mb: number; validity?: string | null; price: number; cost?: number | null;
+  provider_code?: string | null; active: boolean; sort: number; created_at: string; updated_at: string;
+}
+export interface DataOrder {
+  id: Id; ref: string; bundle_id?: Id | null; network: DataNetwork; label: string; size_mb: number; recipient: string; email: string;
+  amount: number; cost?: number | null; status: 'pending' | 'paid' | 'sending' | 'delivered' | 'failed' | 'refunded' | 'cancelled';
+  channel?: string | null; paid_at?: string | null; delivered_at?: string | null; provider_ref?: string | null; attempts: number;
+  error?: string | null; notes?: string | null; created_at: string; updated_at: string;
+}
+
 export interface Tables {
+  data_bundles: DataBundle; data_orders: DataOrder;
   gallery_items: GalleryItem; brand_logos: BrandLogo; seasons: Season;
   blocked_times: BlockedTime;
   orders: Order; order_updates: OrderUpdate; order_files: OrderFile; payments: Payment;
