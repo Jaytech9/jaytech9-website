@@ -382,6 +382,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .notif__dot--payment { background: var(--green); }
 .notif__dot--review { background: #e0a100; }
 .notif__dot--booking { background: #7c4dff; }
+/* Phones: the bell sits mid-bar, so a panel anchored to it ran off the left edge. Pin it to the screen instead,
+   just under the top bar, with the same 12px margin on both sides. */
+@media (max-width: 640px) {
+  .notif__panel { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 78px); width: auto; transform-origin: top center; }
+  .notif__list { max-height: calc(100dvh - 200px); }
+}
 .notif__empty { display: flex; gap: 8px; align-items: center; padding: 18px 12px; color: var(--ink-3); }
 .notif__foot { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 16px 12px; border-top: 1px solid var(--line); font-size: var(--fs-sm); }
 @keyframes notif-in { from { opacity: 0; transform: translateY(-4px) scale(.97); } }

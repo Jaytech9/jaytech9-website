@@ -19,6 +19,8 @@ What changed for customers and staff. Newest first. Dates are when it went live 
   fail or refund orders. Needs migration `0008_data_shop.sql`.
 - **Balances with Top up links** on Data sales (Datify wallet, Arkesel SMS credit). The bell warns when SMS
   credit is 20 texts or fewer, or the Datify wallet is under GH₵ 50; clicking opens the top-up page.
+- **Import from Datify** on Data sales → Bundles: lists Datify's plans with your cost and launch prices.
+- Phones: the notification panel under the bell no longer runs off the left of the screen.
 - Text alerts to the owner only when it matters: the Datify wallet can't cover an order (sent as the buyer
   starts paying), an order can't be sent or fails, or an order is above GH₵ 50. Ordinary sales: CRM only.
 
