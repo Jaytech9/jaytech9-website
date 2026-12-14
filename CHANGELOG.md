@@ -6,6 +6,8 @@ What changed for customers and staff. Newest first. Dates are when it went live 
 
 ### Website
 - **JayTech Data Package** added to Products (card, illustration and its own page).
+- **New data shop design:** live delivery card (typical wait from recent orders), "Pick a bundle. Stay connected.",
+  network tabs, big network-coloured bundle cards that open to "Buy", and a "Complete your purchase" pop-up.
 - **Data shop at /data/**: choose MTN, Telecel or AirtelTigo, pick a bundle, enter the number, pay by Mobile
   Money or card through Paystack. Order page shows payment and delivery live. Warns when a number doesn't
   match the network. Stays on "opening soon" until switched on (`DATA_SHOP_OPEN`).

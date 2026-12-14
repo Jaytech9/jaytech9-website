@@ -1,180 +1,282 @@
 ---
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
-import '../styles/orderflow.css';
-// JayTech Data Package shop. Bundles and prices come live from /api/data/bundles (set in CRM → Data sales);
-// checkout goes through Paystack (functions/api/data/order.ts).
+// JayTech Data Package shop. Bundles, prices and the delivery-speed card come live from /api/data/bundles
+// (prices set in CRM → Data sales); checkout goes through Paystack (functions/api/data/order.ts).
+// Layout: delivery card → headline → network tabs → big network-coloured bundle cards → purchase dialog.
 ---
 
 <Base
   title="Buy cheap data bundles | JayTech Data Package"
   description="Affordable MTN, Telecel and AirtelTigo data bundles. Pay with Mobile Money or card and the data goes straight to your number."
 >
-  <header class="page-head">
-    <div class="wrap">
-      <p class="crumb"><a href="/products/data-package/">JayTech Data Package</a></p>
-      <h1>Cheap data, <em class="hl">sent fast</em></h1>
-      <p class="lede">MTN, Telecel and AirtelTigo bundles. Pay with Mobile Money or card.</p>
-    </div>
-  </header>
+  <div class="dshop wrap">
+    <section class="dshop-eta" id="eta" aria-live="polite">
+      <p class="dshop-eta__label">Estimated delivery</p>
+      <p class="dshop-eta__status" id="eta-status">⚡ Orders are being delivered in minutes</p>
+      <p class="dshop-eta__wait">Typical wait <strong id="eta-wait">a few min</strong></p>
+      <p class="dshop-eta__meta" id="eta-meta">Updates every 2 minutes</p>
+    </section>
 
-  <section class="section">
-    <div class="wrap overlap">
-      <form class="shop sheet" id="shop" novalidate>
-        <p class="shop__soon" id="soon" hidden>
-          The data shop opens very soon. <a href={site.whatsapp}>WhatsApp us</a> to be told when it’s live.
-        </p>
-        <div id="shop-body">
-          <div class="of-field">
-            <p class="of-label" id="net-label">1. Network</p>
-            <div class="of-chips nets" role="radiogroup" aria-labelledby="net-label" id="nets">
-              <label class="of-chip net net--mtn"><input type="radio" name="network" value="mtn" checked /><span>MTN</span></label>
-              <label class="of-chip net net--telecel"><input type="radio" name="network" value="telecel" /><span>Telecel</span></label>
-              <label class="of-chip net net--at"><input type="radio" name="network" value="at" /><span>AirtelTigo</span></label>
-            </div>
-          </div>
-          <div class="of-field">
-            <p class="of-label" id="b-label">2. Bundle</p>
-            <div class="bundles" role="radiogroup" aria-labelledby="b-label" id="bundles" aria-busy="true">
-              <span class="bundle bundle--ghost"></span><span class="bundle bundle--ghost"></span><span class="bundle bundle--ghost"></span>
-            </div>
-          </div>
-          <div class="of-field">
-            <label for="d-phone">3. Number to receive the data</label>
-            <input id="d-phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="024 123 4567" maxlength="16" required />
-            <p class="of-hint" id="d-phone-hint">Check it carefully. Data sent to a wrong number can’t be taken back.</p>
-          </div>
-          <div class="of-field">
-            <label for="d-email">Email <span class="of-opt">(optional, for your receipt)</span></label>
-            <input id="d-email" type="email" autocomplete="email" maxlength="200" />
-          </div>
-          <p class="of-error" id="d-error" role="alert" hidden></p>
-          <button class="button of-button-wide shop__btn" type="submit" id="d-btn" disabled>Choose a bundle</button>
-          <p class="of-lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Mobile Money or card, secured by Paystack</p>
-          <p class="shop__note">
-            Bundles follow each network’s own rules. Problem with an order? <a href={site.whatsapp}>WhatsApp us</a> with your order number.
-            <a href="/terms/#data">Data terms</a>
-          </p>
+    <header class="dshop-head">
+      <p class="dshop-eyebrow">JayTech Data Package</p>
+      <h1>Pick a bundle. <span>Stay connected.</span></h1>
+      <p class="dshop-sub">MTN, Telecel and AirtelTigo data at fair prices. Pay with Mobile Money or card.</p>
+      <ul class="dshop-trust">
+        <li>⚡ Fast delivery</li>
+        <li>🔒 Paystack secure</li>
+        <li>⚠️ Data sent to a wrong number can’t be reversed</li>
+      </ul>
+    </header>
+
+    <p class="dshop-soon" id="soon" hidden>
+      The data shop opens very soon. <a href={site.whatsapp}>WhatsApp us</a> to be told when it’s live.
+    </p>
+
+    <section id="shop-body" aria-labelledby="pk-title">
+      <div class="dshop-row">
+        <div>
+          <p class="dshop-small">Choose your network</p>
+          <h2 id="pk-title">Data packages</h2>
         </div>
-      </form>
-    </div>
-  </section>
+        <p class="dshop-small" id="count"></p>
+      </div>
+      <div class="dshop-tabs" role="tablist" aria-label="Network" id="tabs">
+        <button type="button" role="tab" data-net="mtn"><span class="dshop-badge">MTN</span>MTN</button>
+        <button type="button" role="tab" data-net="telecel"><span class="dshop-badge">TC</span>Telecel</button>
+        <button type="button" role="tab" data-net="at"><span class="dshop-badge">AT</span>AirtelTigo</button>
+      </div>
+      <ul class="dshop-list" id="list" aria-busy="true">
+        <li class="dshop-ghost"></li><li class="dshop-ghost"></li><li class="dshop-ghost"></li>
+      </ul>
+      <p class="dshop-note">
+        Bundles follow each network’s own rules. Problem with an order? <a href={site.whatsapp}>WhatsApp us</a> with your order number ·
+        <a href="/terms/#data">Data terms</a>
+      </p>
+    </section>
+  </div>
+
+  <dialog class="dshop-dlg" id="dlg" aria-labelledby="dlg-title">
+    <form method="dialog" class="dshop-dlg__head">
+      <h2 id="dlg-title">Complete your purchase</h2>
+      <button class="dshop-dlg__x" aria-label="Close" value="close">×</button>
+    </form>
+    <form class="dshop-dlg__body" id="pay" novalidate>
+      <div class="dshop-sel">
+        <p>Selected package</p>
+        <strong id="sel"></strong>
+      </div>
+      <label for="d-phone">Phone number to receive data</label>
+      <input id="d-phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="024 123 4567" maxlength="16" required />
+      <p class="dshop-hint" id="d-hint">Enter the number that will receive the data bundle.</p>
+      <details class="dshop-email">
+        <summary>Add email for your receipt (optional)</summary>
+        <input id="d-email" type="email" autocomplete="email" maxlength="200" placeholder="you@example.com" />
+      </details>
+      <p class="dshop-err" id="d-error" role="alert" hidden></p>
+      <button class="dshop-pay" type="submit" id="d-btn">Pay securely</button>
+      <p class="dshop-secured">🔒 Secured by Paystack · Mobile Money or card</p>
+    </form>
+  </dialog>
 </Base>
 
-<style>
-  .crumb { font-size: var(--step--1); margin-bottom: 1rem; }
-  .shop {
-    max-width: 36rem;
-    margin-inline: auto;
-    background: var(--white);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-card);
-    border: 1px solid #e3e9e5;
-    border-top: 6px solid var(--blue);
-    padding: clamp(1.5rem, 4vw, 2.25rem);
-  }
-  .shop__soon { padding: 0.8rem 1rem; border-radius: 12px; background: #e3f0f8; font-weight: 600; margin: 0; }
-  .shop__soon[hidden], #shop-body[hidden] { display: none; }
-  .net--mtn input:checked + span { background: #ffcc00; border-color: #ffcc00; color: #10293a; }
-  .net--telecel input:checked + span { background: #e60000; border-color: #e60000; color: #fff; }
-  .net--at input:checked + span { background: #0068a1; border-color: #0068a1; color: #fff; }
-  .bundles { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.6rem; }
-  /* Bundle cards are added by the script below, so these rules are global (Astro's scoped styles don't reach them). */
-  :global(.bundle) { position: relative; display: block; cursor: pointer; }
-  :global(.bundle input) { position: absolute; opacity: 0; inset: 0; }
-  :global(.bundle span) {
-    display: grid; gap: 0.15rem; text-align: center; padding: 0.8rem 0.5rem; border-radius: 14px;
-    border: 1.5px solid var(--line); background: #f6f8fa; transition: border-color 0.15s, background 0.15s;
-  }
-  :global(.bundle b) { font-size: var(--step-1); font-family: var(--font-display); }
-  :global(.bundle small) { color: var(--ink-soft); font-size: var(--step--1); }
-  :global(.bundle strong) { color: var(--blue); }
-  :global(.bundle input:checked + span) { border-color: #1e7a0b; background: #e3f6dc; }
-  :global(.bundle input:focus-visible + span) { outline: 3px solid var(--blue); outline-offset: 2px; }
-  .bundle--ghost { height: 5.2rem; border-radius: 14px; background: #eef2f5; animation: pulse 1.2s ease-in-out infinite alternate; }
-  @keyframes pulse { to { opacity: 0.5; } }
-  @media (prefers-reduced-motion: reduce) { .bundle--ghost { animation: none; } }
-  :global(.bundles__empty) { grid-column: 1 / -1; color: var(--ink-soft); margin: 0; }
-  .shop__btn { min-height: 3.25rem; margin-top: 0.5rem; font-weight: 700; }
-  .shop__note { border-top: 1px solid var(--line); font-size: var(--step--1); color: var(--ink-soft); margin-top: 1.5rem; padding-top: 1rem; }
-  .of-hint.is-warn { color: #9a5b00; }
+<style is:global>
+  .dshop { max-width: 40rem; padding-top: clamp(1rem, 4vw, 2rem); padding-bottom: 3rem; }
+  .dshop-eta { text-align: center; background: var(--white); border: 1px solid #e3e9ee; border-radius: 18px; padding: 1rem 1.25rem; box-shadow: var(--shadow-card); }
+  .dshop-eta p { margin: 0; }
+  .dshop-eta__label { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: var(--ink-soft); }
+  .dshop-eta__status { color: #1e7a0b; font-weight: 600; margin-top: 0.35rem !important; }
+  .dshop-eta__wait { margin-top: 0.5rem !important; }
+  .dshop-eta__wait strong { color: #1e7a0b; font-size: 1.25rem; font-family: var(--font-display); margin-left: 0.25rem; }
+  .dshop-eta__meta { font-size: 0.78rem; color: var(--ink-soft); margin-top: 0.35rem !important; }
+
+  .dshop-head { margin: clamp(1.5rem, 5vw, 2.25rem) 0 1.5rem; }
+  .dshop-eyebrow { color: #1e7a0b; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 0.4rem; }
+  .dshop-head h1 { font-size: clamp(2rem, 7vw, 2.9rem); line-height: 1.05; letter-spacing: -0.02em; margin: 0; }
+  .dshop-head h1 span { color: var(--blue); }
+  .dshop-sub { color: var(--ink-soft); margin: 0.6rem 0 1rem; }
+  .dshop-trust { list-style: none; margin: 0; padding: 0.75rem 1rem; display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; border-radius: 14px; background: #e3f0f8; border: 1px solid #bcd9eb; font-size: 0.88rem; font-weight: 600; color: #00507c; }
+
+  .dshop-soon { padding: 0.9rem 1rem; border-radius: 14px; background: #e3f0f8; font-weight: 600; }
+  .dshop-soon[hidden], #shop-body[hidden] { display: none; }
+
+  .dshop-row { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 0.6rem; }
+  .dshop-row h2 { margin: 0; font-size: 1.35rem; }
+  .dshop-small { margin: 0; font-size: 0.8rem; color: var(--ink-soft); font-weight: 600; }
+
+  .dshop-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; padding: 0.3rem; border-radius: 16px; background: var(--white); border: 1px solid #e3e9ee; margin-bottom: 1rem; }
+  .dshop-tabs button { display: flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.9rem; border: 0; border-radius: 12px; background: none; font: inherit; font-weight: 700; color: var(--ink-soft); cursor: pointer; transition: background 0.15s, color 0.15s; }
+  .dshop-tabs button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .dshop-badge { display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.3rem; padding: 0 0.3rem; border: 1.5px solid currentColor; border-radius: 999px; font-size: 0.62rem; font-weight: 800; }
+  .dshop-tabs [data-net=mtn][aria-selected=true] { background: #ffcc00; color: #10293a; }
+  .dshop-tabs [data-net=telecel][aria-selected=true] { background: #e60000; color: #fff; }
+  .dshop-tabs [data-net=at][aria-selected=true] { background: #1f4fa3; color: #fff; }
+
+  .dshop-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.85rem; }
+  .dshop-ghost { height: 8.5rem; border-radius: 20px; background: #e9eef2; animation: dshop-pulse 1.1s ease-in-out infinite alternate; }
+  @keyframes dshop-pulse { to { opacity: 0.5; } }
+  @media (prefers-reduced-motion: reduce) { .dshop-ghost { animation: none; } .dshop-card, .dshop-card__foot { transition: none !important; } }
+  .dshop-empty { color: var(--ink-soft); }
+
+  .dshop-card { --bg: #ffcc00; --fg: #10293a; --soft: rgba(16, 41, 58, 0.7); --chip: rgba(16, 41, 58, 0.12); border-radius: 20px; background: var(--bg); color: var(--fg); overflow: hidden; transition: box-shadow 0.2s, transform 0.2s; }
+  .dshop-card[data-net=telecel] { --bg: #e60000; --fg: #fff; --soft: rgba(255, 255, 255, 0.82); --chip: rgba(255, 255, 255, 0.18); }
+  .dshop-card[data-net=at] { --bg: #1f4fa3; --fg: #fff; --soft: rgba(255, 255, 255, 0.82); --chip: rgba(255, 255, 255, 0.16); }
+  .dshop-card.is-open { box-shadow: 0 14px 30px -12px rgba(16, 41, 58, 0.45); }
+  .dshop-card__top { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; padding: 1.1rem 1.2rem; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .dshop-card__top:focus-visible { outline: 3px solid var(--fg); outline-offset: -6px; border-radius: 20px; }
+  .dshop-card .dshop-badge { margin-bottom: 0.35rem; }
+  .dshop-card__gb { display: block; font-family: var(--font-display); font-size: clamp(2rem, 8vw, 2.4rem); font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+  .dshop-card__kind { display: block; color: var(--soft); font-size: 0.9rem; margin-top: 0.2rem; }
+  .dshop-card__side { display: flex; flex-direction: column; justify-content: space-between; align-items: end; }
+  .dshop-card__chev { width: 2.3rem; height: 2.3rem; border-radius: 10px; background: var(--chip); display: grid; place-items: center; transition: transform 0.2s; }
+  .dshop-card.is-open .dshop-card__chev { transform: rotate(180deg); }
+  .dshop-card__price { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; text-align: right; }
+  .dshop-card__val { display: block; text-align: right; font-size: 0.78rem; color: var(--soft); }
+  .dshop-card__foot { display: none; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1.2rem 1.1rem; border-top: 1px solid var(--chip); font-size: 0.85rem; color: var(--soft); }
+  .dshop-card.is-open .dshop-card__foot { display: flex; }
+  .dshop-buy { flex: none; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 12px; border: 0; background: #10293a; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .dshop-card[data-net=telecel] .dshop-buy, .dshop-card[data-net=at] .dshop-buy { background: #fff; color: #10293a; }
+  .dshop-buy:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+  .dshop-note { font-size: 0.85rem; color: var(--ink-soft); margin-top: 1.25rem; }
+
+  .dshop-dlg { width: min(26rem, calc(100vw - 2rem)); padding: 0; border: 0; border-radius: 18px; box-shadow: 0 30px 60px -20px rgba(16, 41, 58, 0.5); }
+  .dshop-dlg::backdrop { background: rgba(16, 41, 58, 0.55); }
+  .dshop-dlg__head { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 1rem 1.15rem; background: #10293a; color: #fff; }
+  .dshop-dlg__head h2 { margin: 0; font-size: 1.1rem; color: #fff; }
+  .dshop-dlg__x { width: 2.2rem; height: 2.2rem; border-radius: 10px; border: 0; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 1.3rem; cursor: pointer; }
+  .dshop-dlg__body { padding: 1.15rem; display: grid; gap: 0.5rem; }
+  .dshop-sel { background: #e3f0f8; border-radius: 12px; padding: 0.7rem 0.9rem; margin-bottom: 0.4rem; }
+  .dshop-sel p { margin: 0; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: #00507c; }
+  .dshop-sel strong { font-weight: 600; }
+  .dshop-dlg__body label { font-weight: 700; font-size: 0.9rem; }
+  .dshop-dlg__body input { width: 100%; min-height: 3rem; padding: 0 0.9rem; border: 1.5px solid #c9d6df; border-radius: 12px; font: inherit; font-size: 1.05rem; }
+  .dshop-dlg__body input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 104, 161, 0.2); }
+  .dshop-hint { margin: 0; font-size: 0.8rem; color: var(--ink-soft); }
+  .dshop-hint.is-warn { color: #9a5b00; font-weight: 600; }
+  .dshop-email summary { cursor: pointer; font-size: 0.85rem; color: var(--blue); padding: 0.25rem 0; }
+  .dshop-email input { margin-top: 0.4rem; }
+  .dshop-err { margin: 0; padding: 0.6rem 0.8rem; border-radius: 10px; background: #fdecea; color: #9b1c22; font-size: 0.88rem; font-weight: 600; }
+  .dshop-err[hidden] { display: none; }
+  .dshop-pay { margin-top: 0.4rem; min-height: 3.2rem; border: 0; border-radius: 12px; background: #1e7a0b; color: #fff; font: inherit; font-weight: 800; font-size: 1.02rem; cursor: pointer; }
+  .dshop-pay:disabled { opacity: 0.7; cursor: progress; }
+  .dshop-pay:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .dshop-secured { margin: 0; text-align: center; font-size: 0.8rem; color: var(--ink-soft); }
 </style>
 
 <script>
   type Bundle = { id: string; network: string; label: string; size_mb: number; validity: string | null; price: number };
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-  const form = $<HTMLFormElement>('shop');
-  const list = $('bundles');
-  const btn = $<HTMLButtonElement>('d-btn');
-  const phone = $<HTMLInputElement>('d-phone');
-  const hint = $('d-phone-hint');
-  const err = $('d-error');
-  const cedis = (p: number) => `GH₵ ${(p / 100).toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  // Usual prefixes. Numbers can be ported between networks, so this only warns.
-  const PREFIX: Record<string, string[]> = { mtn: ['024', '025', '053', '054', '055', '059'], telecel: ['020', '050'], at: ['026', '027', '056', '057'] };
   const NAMES: Record<string, string> = { mtn: 'MTN', telecel: 'Telecel', at: 'AirtelTigo' };
   const AN: Record<string, string> = { mtn: 'an MTN', telecel: 'a Telecel', at: 'an AirtelTigo' };
-  let bundles: Bundle[] = [];
-
-  const network = () => (form.querySelector<HTMLInputElement>('input[name=network]:checked')?.value ?? 'mtn');
-  const chosen = () => bundles.find((b) => b.id === form.querySelector<HTMLInputElement>('input[name=bundle]:checked')?.value);
+  const BADGE: Record<string, string> = { mtn: 'MTN', telecel: 'TC', at: 'AT' };
+  // Usual prefixes. Numbers can be moved between networks, so this only warns.
+  const PREFIX: Record<string, string[]> = { mtn: ['024', '025', '053', '054', '055', '059'], telecel: ['020', '050'], at: ['026', '027', '056', '057'] };
+  const cedis = (p: number) => `GH₵ ${(p / 100).toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const normal = (v: string) => { let s = v.replace(/[\s()-]/g, ''); if (s.startsWith('+233')) s = '0' + s.slice(4); else if (/^233\d{9}$/.test(s)) s = '0' + s.slice(3); return s; };
+  const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Accra' });
+
+  const list = $('list'), tabs = [...document.querySelectorAll<HTMLButtonElement>('#tabs [role=tab]')];
+  const dlg = $<HTMLDialogElement>('dlg'), phone = $<HTMLInputElement>('d-phone'), hint = $('d-hint'), err = $('d-error'), btn = $<HTMLButtonElement>('d-btn');
+  let bundles: Bundle[] = [], net = 'mtn', chosen: Bundle | null = null;
+
+  function selectTab(n: string, focus = false) {
+    net = n;
+    tabs.forEach((t) => { const on = t.dataset.net === n; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+    render();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => selectTab(t.dataset.net!));
+    t.addEventListener('keydown', (e) => { // arrow keys move between tabs
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { e.preventDefault(); selectTab(tabs[(i + d + tabs.length) % tabs.length].dataset.net!, true); }
+    });
+  });
 
   function render() {
-    const net = network();
     const mine = bundles.filter((b) => b.network === net);
     list.removeAttribute('aria-busy');
-    list.innerHTML = mine.length ? '' : `<p class="bundles__empty">No ${NAMES[net]} bundles right now. Try another network.</p>`;
-    for (const b of mine) {
-      const l = document.createElement('label');
-      l.className = 'bundle';
-      l.innerHTML = `<input type="radio" name="bundle"><span><b></b><strong></strong><small></small></span>`;
-      const i = l.querySelector('input')!; i.value = b.id;
-      l.querySelector('b')!.textContent = b.label;
-      l.querySelector('strong')!.textContent = cedis(b.price);
-      l.querySelector('small')!.textContent = b.validity || '';
-      i.addEventListener('change', update);
-      list.append(l);
-    }
-    update();
+    $('count').textContent = `${mine.length} available`;
+    list.innerHTML = mine.length ? '' : `<li class="dshop-empty">No ${NAMES[net]} bundles right now. Try another network.</li>`;
+    mine.forEach((b, i) => {
+      const li = document.createElement('li');
+      li.className = 'dshop-card' + (i === 0 ? ' is-open' : '');
+      li.dataset.net = b.network;
+      li.innerHTML = `
+        <button type="button" class="dshop-card__top" aria-expanded="${i === 0}">
+          <span><span class="dshop-badge"></span><span class="dshop-card__gb"></span><span class="dshop-card__kind"></span></span>
+          <span class="dshop-card__side"><span class="dshop-card__chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span>
+          <span><span class="dshop-card__price"></span><span class="dshop-card__val"></span></span></span>
+        </button>
+        <div class="dshop-card__foot"><span></span><button type="button" class="dshop-buy"></button></div>`;
+      li.querySelector('.dshop-badge')!.textContent = BADGE[b.network];
+      li.querySelector('.dshop-card__gb')!.textContent = b.label;
+      li.querySelector('.dshop-card__kind')!.textContent = `${NAMES[b.network]} bundle`;
+      li.querySelector('.dshop-card__price')!.textContent = cedis(b.price);
+      li.querySelector('.dshop-card__val')!.textContent = b.validity || '';
+      li.querySelector('.dshop-card__foot span')!.textContent = `Data is sent straight to your ${NAMES[b.network]} number.`;
+      const buy = li.querySelector<HTMLButtonElement>('.dshop-buy')!;
+      buy.innerHTML = `Buy ${b.label} <span aria-hidden="true">→</span>`;
+      buy.addEventListener('click', () => open(b));
+      const top = li.querySelector<HTMLButtonElement>('.dshop-card__top')!;
+      top.addEventListener('click', () => {
+        const isOpen = li.classList.toggle('is-open');
+        top.setAttribute('aria-expanded', String(isOpen));
+      });
+      list.append(li);
+    });
   }
-  function update() {
-    const b = chosen();
-    btn.disabled = !b;
-    btn.textContent = b ? `Pay ${cedis(b.price)}` : 'Choose a bundle';
-    const n = normal(phone.value), net = network();
-    const warn = /^0\d{9}$/.test(n) && !PREFIX[net].includes(n.slice(0, 3));
+
+  function open(b: Bundle) {
+    chosen = b;
+    $('sel').textContent = `${NAMES[b.network]} ${b.label} — ${cedis(b.price)}`;
+    btn.textContent = `Pay ${cedis(b.price)} securely`;
+    btn.disabled = false;
+    err.hidden = true;
+    checkPhone();
+    dlg.showModal();
+    phone.focus();
+  }
+  function checkPhone() {
+    if (!chosen) return;
+    const n = normal(phone.value), warn = /^0\d{9}$/.test(n) && !PREFIX[chosen.network].includes(n.slice(0, 3));
     hint.classList.toggle('is-warn', warn);
-    hint.textContent = warn ? `That doesn’t look like ${AN[net]} number. Only continue if it was moved to ${NAMES[net]}.` : 'Check it carefully. Data sent to a wrong number can’t be taken back.';
+    hint.textContent = warn ? `That doesn’t look like ${AN[chosen.network]} number. Only continue if it was moved to ${NAMES[chosen.network]}.` : 'Enter the number that will receive the data bundle.';
   }
-  form.querySelectorAll('input[name=network]').forEach((r) => r.addEventListener('change', render));
-  phone.addEventListener('input', update);
+  phone.addEventListener('input', checkPhone);
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // tap outside closes
 
-  fetch('/api/data/bundles').then((r) => r.json()).then((d) => {
-    if (!d.open) { $('soon').hidden = false; $('shop-body').hidden = true; return; }
-    bundles = d.bundles;
-    // Start on the first network that has bundles.
-    const first = ['mtn', 'telecel', 'at'].find((n) => bundles.some((b) => b.network === n));
-    if (first) form.querySelector<HTMLInputElement>(`input[name=network][value=${first}]`)!.checked = true;
-    render();
-  }).catch(() => { $('soon').hidden = false; $('shop-body').hidden = true; });
-
-  form.addEventListener('submit', async (e) => {
+  $<HTMLFormElement>('pay').addEventListener('submit', async (e) => {
     e.preventDefault();
     err.hidden = true;
     const show = (m: string) => { err.textContent = m; err.hidden = false; };
-    const b = chosen();
     const n = normal(phone.value);
-    if (!b) return show('Choose a bundle.');
+    if (!chosen) return;
     if (!/^0[235]\d{8}$/.test(n)) { phone.focus(); return show('Enter the 10-digit number that should get the data, e.g. 024 123 4567.'); }
-    if (!confirm(`Send ${NAMES[b.network]} ${b.label} to ${n} for ${cedis(b.price)}?`)) return;
-    btn.classList.add('is-busy'); btn.textContent = 'Opening secure checkout…';
+    btn.disabled = true; btn.textContent = 'Opening secure checkout…';
     try {
       const res = await fetch('/api/data/order', { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ bundle: b.id, recipient: n, email: $<HTMLInputElement>('d-email').value.trim() }) });
+        body: JSON.stringify({ bundle: chosen.id, recipient: n, email: $<HTMLInputElement>('d-email').value.trim() }) });
       const body = await res.json().catch(() => ({}));
       if (!res.ok || !body.url) throw new Error(body.error || 'Something went wrong. Please try again.');
       location.href = body.url;
-    } catch (x) { show((x as Error).message); btn.classList.remove('is-busy'); update(); }
+    } catch (x) { show((x as Error).message); btn.disabled = false; btn.textContent = `Pay ${cedis(chosen.price)} securely`; }
   });
+
+  function eta(d: { typical_min: number | null; last: { paid_at: string; delivered_at: string } | null }) {
+    const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Accra' });
+    $('eta-wait').textContent = d?.typical_min ? `${d.typical_min} min` : 'a few min';
+    $('eta-meta').textContent = (d?.last ? `Last order: paid ${hhmm(d.last.paid_at)} → delivered ${hhmm(d.last.delivered_at)} · ` : '') + `Updated ${now} · refreshes every 2 min`;
+  }
+  async function load(first = false) {
+    try {
+      const d = await (await fetch('/api/data/bundles', { cache: 'no-store' })).json();
+      eta(d.delivery);
+      if (!first) return;
+      if (!d.open) { $('soon').hidden = false; $('shop-body').hidden = true; return; }
+      bundles = d.bundles;
+      selectTab(['mtn', 'telecel', 'at'].find((n) => bundles.some((b) => b.network === n)) ?? 'mtn');
+    } catch { if (first) { $('soon').hidden = false; $('shop-body').hidden = true; } }
+  }
+  load(true);
+  setInterval(() => load(), 120_000);
 </script>
