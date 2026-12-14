@@ -8,7 +8,7 @@ compatibility_date = "2026-10-01"
 # Secrets go in Cloudflare → jaytech9-website → Settings → Variables and secrets:
 #   PAYSTACK_SECRET_KEY, DATIFY_API_KEY, DATIFY_WEBHOOK_SECRET, ARKESEL_API_KEY
 [vars]
-DATA_SHOP_OPEN = "0"          # "1" opens jaytech9.com/data for orders (after migration 0008 and bundles are added)
+DATA_SHOP_OPEN = "1"          # "1" opens jaytech9.com/data for orders (after migration 0008 and bundles are added)
 SMS_SENDER_ID = "JayTech9"    # text alerts to the owner
 ALERT_PHONE = "0506181501"
 DATA_ALERT_ABOVE = "50"       # GH₵: text for data orders above this

@@ -142,16 +142,18 @@
     "title": "JayTech Data Package",
     "client": "Our own product",
     "sector": "Mobile data",
-    "status": "In development",
-    "summary": "Affordable MTN, Telecel and AirtelTigo data bundles bought online in a few taps. Pay with mobile money or card through Paystack and the bundle goes straight to the number you enter.",
+    "status": "Live",
+    "summary": "Affordable MTN, Telecel and AirtelTigo data bundles bought online in a few taps. Pay with Mobile Money or card through Paystack and the bundle goes straight to the number you enter.",
     "stack": [
       "Cloudflare",
-      "Paystack"
+      "Paystack",
+      "Datify"
     ],
     "icon": "package",
     "tone": "teal",
     "visual": "screen/data-package",
     "service": "systems",
-    "gallery": []
+    "gallery": [],
+    "liveUrl": "https://jaytech9.com/data/"
   }
 ]
