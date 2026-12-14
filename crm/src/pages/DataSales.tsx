@@ -29,6 +29,7 @@ export default function DataSales() {
   const [tab, setTab] = useState<'orders' | 'bundles'>('orders');
   const [show, setShow] = useState<'action' | 'all'>('action');
   const [editing, setEditing] = useState<Partial<DataBundle> | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const sold = useMemo(() => orders.rows.filter((o) => ['paid', 'sending', 'delivered'].includes(o.status)), [orders.rows]);
   const month = now.toISOString().slice(0, 7), today = now.toISOString().slice(0, 10);
@@ -53,7 +54,7 @@ export default function DataSales() {
   return (
     <>
       <PageHead title="Data sales" sub={<>JayTech Data Package on <a href="https://jaytech9.com/data/" target="_blank" rel="noreferrer">jaytech9.com/data</a>. Set prices, and send any paid order that is waiting.</>}
-        actions={tab === 'bundles' && <Button icon="plus" onClick={() => setEditing({ network: 'mtn', active: true, sort: 100, validity: 'No expiry' })}>Add bundle</Button>} />
+        actions={tab === 'bundles' && <><Button variant="secondary" icon="refresh" onClick={() => setImporting(true)}>Import from Datify</Button> <Button icon="plus" onClick={() => setEditing({ network: 'mtn', active: true, sort: 100, validity: 'No expiry' })}>Add bundle</Button></>} />
       {notSetUp ? (
         <Card><Empty icon="phone" title="The data shop is not set up yet" text="Run database/migrations/0008_data_shop.sql on the live database, then reload." /></Card>
       ) : (
@@ -122,6 +123,7 @@ export default function DataSales() {
         </>
       )}
       {editing && <EditBundle item={editing} onClose={() => setEditing(null)} />}
+      {importing && <ImportDatify existing={bundles.rows} onClose={() => setImporting(false)} />}
     </>
   );
 }
@@ -204,5 +206,86 @@ function Balances() {
       {box('SMS credit (alerts)', b?.sms ? `${b.sms.credits} texts` : null, !!b?.sms?.low, 'Not connected to Arkesel', b?.sms?.topup ?? 'https://sms.arkesel.com/user/sms/purchase-sms-plan')}
       <Card><small className="muted">Balances refresh every few minutes.</small><div style={{ marginTop: 10 }}><Button size="sm" variant="secondary" disabled={busy} onClick={() => load(true)}>{busy ? 'Checking…' : 'Check now'}</Button></div></Card>
     </div>
+  );
+}
+
+// "Import from Datify": pick plans, see your cost, set your price, and add them as bundles in one go.
+// Prices start from the launch price list agreed on 14 Dec 2026; other sizes start at cost + about 7%.
+type DPlan = { id: string; network: DataNetwork; label: string; name: string; gb: number; validity_days: number | null; cost: number };
+const LAUNCH: Record<string, number> = { 'mtn-1': 499, 'mtn-2': 1040, 'mtn-5': 2490, 'mtn-10': 4950, 'mtn-20': 9700, 'at-1': 480, 'at-2': 1000, 'at-5': 2390, 'at-10': 4650, 'telecel-10': 4650, 'telecel-20': 8750 };
+const suggest = (p: DPlan) => LAUNCH[`${p.network}-${p.gb}`] ?? Math.ceil((p.cost * 1.07) / 10) * 10;
+
+function ImportDatify({ existing, onClose }: { existing: DataBundle[]; onClose: () => void }) {
+  const toast = useToast();
+  const [plans, setPlans] = useState<DPlan[] | null>(null);
+  const [err, setErr] = useState('');
+  const [pick, setPick] = useState<Record<string, { on: boolean; price: string }>>({});
+  const [busy, setBusy] = useState(false);
+  const have = new Set(existing.map((b) => b.provider_code).filter(Boolean));
+  useEffect(() => {
+    (async () => {
+      if (db.mode !== 'api') { setErr('Import works in the live CRM only.'); return; }
+      try {
+        const r = await fetch('/api/datify-plans', { credentials: 'same-origin' });
+        const body = await r.json();
+        if (!r.ok) throw new Error(body.error || 'Could not load Datify plans.');
+        const list: DPlan[] = body.plans;
+        setPlans(list);
+        const init: Record<string, { on: boolean; price: string }> = {};
+        for (const p of list) init[p.id] = { on: !have.has(p.id) && `${p.network}-${p.gb}` in LAUNCH && !/express/i.test(p.label + p.name), price: (suggest(p) / 100).toFixed(2) };
+        setPick(init);
+      } catch (e) { setErr((e as Error).message); }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const chosen = (plans ?? []).filter((p) => pick[p.id]?.on);
+  const save = async () => {
+    for (const p of chosen) {
+      const price = Math.round(Number(pick[p.id].price) * 100);
+      if (!(price > p.cost)) return toast(`${DATA_NETWORKS[p.network]} ${p.gb} GB: the price must be above your cost (${ghs(p.cost)}).`, 'error');
+    }
+    setBusy(true);
+    try {
+      for (const [i, p] of chosen.entries()) {
+        const row: Partial<DataBundle> = {
+          network: p.network, label: `${p.gb} GB`, size_mb: Math.round(p.gb * 1000), validity: p.validity_days ? `${p.validity_days} days` : 'No expiry',
+          price: Math.round(Number(pick[p.id].price) * 100), cost: p.cost, provider_code: p.id, active: true, sort: Math.round(p.gb * 10) + i,
+        };
+        const old = existing.find((b) => b.provider_code === p.id);
+        if (old) await updateRow('data_bundles', old.id, row); else await insertRow('data_bundles', row);
+      }
+      logActivity('data', 'Bundles imported from Datify', `${chosen.length} bundles`);
+      toast(`${chosen.length} bundle${chosen.length === 1 ? '' : 's'} saved. The shop shows them straight away.`);
+      onClose();
+    } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
+  };
+  return (
+    <Modal open wide title="Import bundles from Datify" onClose={onClose}
+      footer={<><span className="muted" style={{ flex: 1 }}>{chosen.length} selected</span><Button variant="secondary" onClick={onClose}>Cancel</Button><Button icon="check" onClick={save} disabled={busy || !chosen.length}>{busy ? 'Saving…' : 'Add selected'}</Button></>}>
+      {err ? <p style={{ color: '#c0392b' }}>{err}</p> : !plans ? <Skeleton /> : (
+        <div className="table-wrap">
+          <table className="table">
+            <thead><tr><th></th><th>Bundle</th><th>Your cost</th><th>Your price (GH₵)</th><th>Profit*</th></tr></thead>
+            <tbody>
+              {plans.map((p) => {
+                const st = pick[p.id] ?? { on: false, price: '' };
+                const price = Math.round(Number(st.price) * 100);
+                const profit = price * 0.9805 - p.cost * 1.02;
+                return (
+                  <tr key={p.id} style={{ opacity: st.on ? 1 : 0.65 }}>
+                    <td><input type="checkbox" checked={st.on} onChange={(e) => setPick({ ...pick, [p.id]: { ...st, on: e.target.checked } })} aria-label={`Select ${p.label} ${p.gb} GB`} /></td>
+                    <td><strong>{p.label} {p.gb} GB</strong>{have.has(p.id) && <> <Pill tone="blue">already added</Pill></>}<br /><small className="muted">Datify plan {p.id}{p.validity_days ? ` · ${p.validity_days} days` : ''}</small></td>
+                    <td>{ghs(p.cost)}</td>
+                    <td><input type="number" step="0.01" min="0" value={st.price} onChange={(e) => setPick({ ...pick, [p.id]: { ...st, price: e.target.value } })} style={{ width: 100 }} /></td>
+                    <td style={{ color: profit <= 0 ? '#c0392b' : undefined }}>{price > 0 ? ghs(Math.round(profit)) : '—'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p className="muted" style={{ marginTop: 10 }}>* After Paystack’s 1.95% and Datify’s ~2% top-up fee. Ticked: the launch list we agreed. Untick or tick any plan, edit prices, then “Add selected”.</p>
+        </div>
+      )}
+    </Modal>
   );
 }
